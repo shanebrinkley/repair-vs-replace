@@ -154,6 +154,14 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
 .ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
 /* ---- three windows ---- */
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.nb.big{font-size:16px;padding:12px 20px;flex:none;margin-left:0;max-width:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.qn{font-size:13px;color:var(--muted);flex:1;min-width:220px}
+.recap{font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.recap .rc{margin-left:auto;font-weight:500;color:var(--accent);white-space:nowrap}
+.recap:focus-visible,.adjust:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nb.adjust{display:block;margin:6px 0 10px;max-width:none;flex:none}
+.nb.adjust[hidden]{display:none}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;position:relative}
 .steps button{font:inherit;display:flex;align-items:center;gap:8px;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;line-height:1.15;text-align:left}
 .steps button .ph{background:var(--line);color:var(--ink);margin:0;flex:none;transition:background .18s,color .18s}
@@ -186,7 +194,9 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   .card{padding:12px}
   .note.lead{font-size:12.5px;margin:0 0 10px}
   .row{margin:0 0 10px}
-  .chartbox.pc{height:150px}
+  .chartbox.pc{height:128px}
+  .quick{margin-bottom:10px;gap:6px}.nb.big{width:100%}.qn{font-size:12px;min-width:0}
+  .recap{font-size:12.5px;padding:6px 10px;margin-bottom:8px}
   #priceNote{font-size:12.5px}
   .grp>summary{padding:8px 0}
   #animCard .note.lead{display:none}
@@ -194,7 +204,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   .stage{padding:10px 10px 8px}
   .hl{font-size:24px;min-height:0}
   .hlsub{font-size:13px;min-height:2.6em;margin:4px 0 6px}
-  .stage3d{height:185px}
+  .stage3d{height:178px}
   .yearrow{display:none!important}
   .ptitle{height:32px;font-size:12px}
   .pcap{min-height:64px;font-size:12px;padding:6px 8px}
@@ -216,7 +226,8 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   <div class="wins">
     <section class="card win" id="phase1" data-win="1" aria-labelledby="h1w">
       <h2 class="step wh" id="h1w" tabindex="-1">Your roof</h2>
-      <p class="note lead">See which costs less: replacing your roof now, or patching it and replacing later. Start with three numbers. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</p>
+      <p class="note lead">See which costs less: replacing your roof now, or patching it and replacing later.</p>
+      <div class="quick"><button type="button" class="nb primary big" id="quickPlay">▶ Play with example numbers</button><span class="qn">Or set your own below. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</span></div>
       <div class="groups three">
         <div class="row"><label for="replaceCost">Cost to replace today <output id="o_replaceCost"></output></label><input type="range" id="replaceCost" min="5000" max="60000" step="500"><div class="fl" id="f_replaceCost"></div></div>
         <div class="row"><label for="growth">Yearly roofing price increase <output id="o_growth"></output></label><input type="range" id="growth" min="0" max="12" step="0.25"><div class="fl" id="f_growth"></div></div>
@@ -258,6 +269,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
     <section class="card anim win" id="animCard" data-win="3" aria-labelledby="h3w" hidden>
       <h2 class="step wh" id="h3w" tabindex="-1">Watch it play out</h2>
       <p class="note lead">The years fast-forward and pause at every repair and replacement. Tap a roof price tag to see where it comes from.</p>
+      <button type="button" class="recap" id="recap" aria-label="Change these numbers"><span id="recapT"></span><span class="rc">Change ›</span></button>
       <div class="pills" role="group" aria-label="Views">
         <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
       </div>
@@ -270,6 +282,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
         <div class="stage">
           <div class="hl" id="aHead"></div>
           <div class="hlsub" id="aSub"></div>
+          <button type="button" class="nb primary adjust" id="aAdjust" hidden>Adjust the numbers to match your roof →</button>
           <div class="yearrow">
             <div class="bigyear">Year <b id="aYr">0</b></div>
             <div class="ff" id="aFF" aria-hidden="true">&#9654;&#9654;</div>
@@ -903,6 +916,7 @@ function drawAnim(){
   drawScene();
   document.querySelectorAll('.pills button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
   document.getElementById('aPlay').textContent = A.playing ? 'Pause' : (A.act === 3 ? 'Replay' : 'Play');
+  const adj = document.getElementById('aAdjust'); if(adj) adj.hidden = !(A.act === 3 && !A.playing);
 }
 function startAct(n){
   A.act = n; A.cur = 0; A.shownT = -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0;
@@ -1037,6 +1051,7 @@ function sumUp(){
   $('s_life').textContent = s.roofLife + ' years';
   $('s_rep').textContent = s.maxRepairs + ' × ' + money(s.repair1) + '+, ' + s.failChance + '% fail';
   $('s_pay').textContent = 'Roof ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash') + ', repairs ' + (s.finRepair ? 'financed' : 'cash');
+  $('recapT').textContent = money(s.replaceCost) + ' roof · ' + s.growth + '%/yr · ' + s.maxRepairs + ' repair' + (s.maxRepairs === 1 ? '' : 's') + ' · ' + s.failChance + '% fail · ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash');
 }
 function update(){ syncInputs(); sumUp(); render(); }
 if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => { d.open = false; d.setAttribute('name', 'asm'); });
@@ -1060,6 +1075,9 @@ function showWin(n){
   if(prev) document.getElementById('h' + n + 'w').focus({preventScroll:true});
 }
 const goWin = n => { if('#' + n !== location.hash) location.hash = '#' + n; else showWin(n); };
+document.getElementById('quickPlay').addEventListener('click', () => { Object.assign(state, DEFAULTS); update(); goWin(3); });
+document.getElementById('aAdjust').addEventListener('click', () => goWin(2));
+document.getElementById('recap').addEventListener('click', () => goWin(2));
 document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => goWin(Number(b.dataset.go))));
 document.getElementById('wBack').addEventListener('click', () => goWin(Math.max(1, WIN.cur - 1)));
 document.getElementById('wNext').addEventListener('click', () => goWin(Math.min(3, WIN.cur + 1)));
