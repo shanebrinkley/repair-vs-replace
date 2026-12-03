@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch or Replace Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one column that reads as a story: assumptions, price growth, each path, comparison, schedule */
+:root{
+  --bg:#f4f5f2; --surface:#ffffff; --ink:#1c2024; --muted:#5d646b; --line:#dcdfda;
+  --accent:#1f5fbf; --patch:#5a6270; --replace:#e39200; --replace-text:#a85f00; --warn-bg:#fff4dc; --warn-ink:#6b4500; --warn-line:#f0cf86;
+  --good:#1b7a4b; --soft:#eceee9;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181b; --surface:#1e2226; --ink:#eceeea; --muted:#a2a9ae; --line:#31373c; --soft:#272c30;
+    --accent:#6aa5f2; --patch:#a3adbb; --replace:#ffb02e; --replace-text:#ffb02e; --replace-text:#ffb02e; --warn-bg:#3a2e12; --warn-ink:#f2d58f; --warn-line:#6b5420; --good:#58c58a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181b; --surface:#1e2226; --ink:#eceeea; --muted:#a2a9ae; --line:#31373c; --soft:#272c30;
+  --accent:#6aa5f2; --patch:#a3adbb; --replace:#ffb02e; --warn-bg:#3a2e12; --warn-ink:#f2d58f; --warn-line:#6b5420; --good:#58c58a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:62ch}
+.proto{display:inline-block;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:6px;padding:4px 10px;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.groups{display:grid;grid-template-columns:1fr;gap:0 28px}
+@media (min-width:760px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.groups{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.step{color:var(--ink)}
+.groups.two{grid-template-columns:1fr}@media (min-width:760px){.groups.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.verdict{font-size:22px;line-height:1.25;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.verdict small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--soft);border-radius:8px;padding:10px 12px;border-left:4px solid var(--line)}
+.tile.r{border-left-color:var(--replace)}.tile.p{border-left-color:var(--patch)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:20px;font-weight:600}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}.tile{display:flex;justify-content:space-between;align-items:baseline}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.chartbox{position:relative;height:340px}
+.sched{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+.sched th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;padding:0 6px 6px 0}
+.sched td{padding:6px 6px 6px 0;border-top:1px solid var(--line)}
+.sched td:last-child,.sched th:last-child{text-align:right;padding-right:0}
+.group{margin:0 0 18px}
+.row{margin:0 0 14px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.row output{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:0;padding:7px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button:focus-visible,.flag button:focus-visible,.reset:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.flag{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:6px;padding:6px 10px;font-size:13px;margin-top:6px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.flag button{font:inherit;font-size:13px;background:transparent;border:1px solid var(--warn-ink);color:var(--warn-ink);border-radius:5px;padding:2px 8px;cursor:pointer}
+.reset{font:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.story{grid-template-columns:1fr}}
+.story h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.story h3.r{color:var(--replace-text)}.story h3.p{color:var(--patch)}
+.story ol{list-style:none;margin:0;padding:0}
+.story li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.story li b{font-weight:600;color:var(--muted)}
+.story .tot{font-weight:600}
+.anim .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 10px}
+.anim .yr{font-size:22px;font-weight:600;min-width:92px}
+.anim button{font:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+.anim button.play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:84px}
+.anim button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pills button{font:inherit;font-size:13px;background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pills button[aria-current=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pills button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spent{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:21px}.spent b{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage{background:var(--soft);border-radius:12px;padding:14px 14px 10px;margin-bottom:10px}
+.hl{font-size:clamp(26px,7vw,38px);line-height:1.08;font-weight:800;letter-spacing:-.02em;min-height:2.2em;text-wrap:balance}
+.hl em{color:#e8590c;font-style:normal}
+.hlsub{font-size:15px;color:var(--muted);min-height:3.3em;margin:6px 0 8px;text-wrap:pretty}
+.yearrow{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bigyear{font-size:15px;color:var(--muted);white-space:nowrap}.bigyear b{font-size:26px;color:var(--ink);font-weight:800;margin-left:4px;font-variant-numeric:tabular-nums}
+.ff{font-size:14px;color:#e8590c;letter-spacing:-2px;opacity:0}.ff.on{opacity:1;animation:ffm .5s linear infinite}
+@keyframes ffm{from{transform:translateX(-4px);opacity:.3}to{transform:translateX(4px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ff.on{animation:none}}
+.track{position:relative;flex:1;height:6px;border-radius:3px;background:var(--line)}
+.track .headdot{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#e8590c;margin-left:-8px;box-shadow:0 0 0 3px rgba(232,89,12,.25)}
+.track .evdot{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);margin-left:-6px}
+.duo{display:none;grid-template-columns:1fr 1fr;gap:8px}
+.pane{min-width:0}
+.ptitle{font-weight:800;font-size:13px;line-height:1.2;padding:6px 8px;border-radius:8px 8px 0 0;color:#fff;height:40px;box-sizing:border-box;display:flex;align-items:center}
+.stage3d{position:relative;width:100%;height:290px;overflow:hidden;background:linear-gradient(#f6e6d2,#f0c7a2)}
+.stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thermo{position:absolute;left:9px;top:104px;bottom:12px;width:15px;border-radius:8px;background:rgba(255,255,255,.85);overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(29,35,48,.35)}
+.thermo i{position:absolute;left:0;right:0;bottom:0;height:0;background:#888}
+.tmark{position:absolute;left:5px;width:23px;height:0;border-top:3px solid #888;bottom:12px;pointer-events:none;filter:drop-shadow(0 0 1px #fff)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.reset.replay{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.gapline{display:none;text-align:center;font-weight:700;font-size:14px;margin:0 0 8px}
+.ptag{position:absolute;top:8px;max-width:76px;font-size:10px;line-height:1.2;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500}
+.ptag b{display:block;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+#ptag0{right:8px;text-align:right}#ptag1{left:8px}
+#hudSpent0,#hudSpent1{top:50px}#hudSpent1{left:auto;right:8px;text-align:right}
+.hud{padding:4px 7px}.hud b{font-size:14px}
+.pcap{font-size:12.5px;line-height:1.35;padding:8px;min-height:108px;border-radius:0 0 8px 8px;background:var(--soft);color:var(--ink)}
+.pcap b{display:block;font-size:13.5px;margin-bottom:2px}
+.pcap em{font-style:normal;font-weight:800}
+.hud{position:absolute;top:10px;font-size:12px;line-height:1.25;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.82);color:#1d2330;font-weight:600}
+.hud.hl-l{left:8px}.hud.hl-r{top:auto;bottom:10px;right:8px;text-align:right}.hud{padding:5px 8px}.hud i{font-style:normal;font-weight:500;font-size:11px;color:#5a6270}
+.hud b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.hud span{font-weight:500;color:#5a6270}
+.chip3{position:absolute;left:0;top:0;opacity:0;transform:translate(-50%,-50%);padding:5px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap;pointer-events:none}
+.chip3.dark{background:#1d2330}.chip3.warn{background:#c2410c;font-size:11px}
+#scene{display:block;width:100%;height:auto;border-radius:10px}
+.done{margin:6px 0 0;font-size:17px;font-weight:600;text-wrap:balance;min-height:26px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Patch or Replace Calculator</h1>
+  <p class="sub">See which costs less: replacing your roof now, or patching it and replacing later. Each path buys one replacement roof, and the comparison runs until every loan is paid off. Change any assumption and the result updates.</p>
+  <div class="proto">Prototype. All numbers are example values, not real pricing.</div>
+
+  <div class="stack">
+      <section class="card">
+        <h2 class="step">Step 1: What a new roof costs, and how fast that price rises</h2>
+        <p class="note" style="margin:-6px 0 14px">Start with today's price. Then agree on how much it rises each year. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</p>
+        <div class="groups two">
+          <div class="group">
+        <div class="row"><label for="replaceCost">Cost to replace today <output id="o_replaceCost"></output></label><input type="range" id="replaceCost" min="5000" max="60000" step="500"><div class="fl" id="f_replaceCost"></div></div>
+        <div class="row"><label for="growth">Yearly roofing price increase <output id="o_growth"></output></label><input type="range" id="growth" min="0" max="12" step="0.25"><div class="fl" id="f_growth"></div></div>
+          </div>
+          <div class="group">
+          </div>
+        </div>
+        <p class="note" id="priceNote" style="margin:4px 0 8px;color:var(--ink);font-weight:500"></p>
+        <div class="chartbox" style="height:240px"><canvas id="priceChart" role="img" aria-label="Dot chart of the price of a new roof in each year, rising at the chosen annual increase."></canvas></div>
+      </section>
+
+    <section class="card inputs">
+      <h2 class="step">Step 2: Everything else you can change</h2>
+      <p class="note" style="margin:-6px 0 14px">Roof lifespan, repairs and how you pay. The rest of the page updates as you change these.</p>
+      <div class="groups">
+      <div class="group">
+        <h2>Roof life</h2>
+        <div class="row"><label for="roofAge">Age of your current roof <output id="o_roofAge"></output></label><input type="range" id="roofAge" min="0" max="40" step="1"><div class="fl" id="f_roofAge"></div></div>
+        <div class="row"><label for="roofLife">New roof lifespan <output id="o_roofLife"></output></label><input type="range" id="roofLife" min="5" max="30" step="1"><div class="fl" id="f_roofLife"></div></div>
+      </div>
+      <div class="group">
+        <h2>Repairs</h2>
+        <div class="row"><label for="repair1">Cost of first repair <output id="o_repair1"></output></label><input type="range" id="repair1" min="500" max="8000" step="100"><div class="fl" id="f_repair1"></div></div>
+        <div class="row"><label for="repairInc">Added cost per later repair <output id="o_repairInc"></output></label><input type="range" id="repairInc" min="0" max="1000" step="50"><div class="fl" id="f_repairInc"></div></div>
+        <div class="row"><label for="yearsPer">Years each repair buys <output id="o_yearsPer"></output></label><input type="range" id="yearsPer" min="1" max="8" step="1"><div class="fl" id="f_yearsPer"></div></div>
+        <div class="row"><label for="maxRepairs">Repairs before replacing <output id="o_maxRepairs"></output></label><input type="range" id="maxRepairs" min="0" max="6" step="1"><div class="fl" id="f_maxRepairs"></div></div>
+        <div class="row"><label for="damage">Water damage if a repair fails <output id="o_damage"></output></label><input type="range" id="damage" min="0" max="10000" step="250"><div class="fl" id="f_damage"></div></div>
+        <div class="row"><label for="failChance">Chance a repair fails <output id="o_failChance"></output></label><input type="range" id="failChance" min="0" max="100" step="5"><div class="fl" id="f_failChance"></div></div>
+      </div>
+      <div class="group">
+        <h2>Paying</h2>
+        <div class="row"><label id="lbl_roof">Replacement roof (both paths)</label><div class="seg" role="group" aria-labelledby="lbl_roof"><button type="button" data-k="finRoof" data-v="0">Cash</button><button type="button" data-k="finRoof" data-v="1">Finance</button></div></div>
+        <div class="row"><label id="lbl_rep">Repairs</label><div class="seg" role="group" aria-labelledby="lbl_rep"><button type="button" data-k="finRepair" data-v="0">Cash</button><button type="button" data-k="finRepair" data-v="1">Finance</button></div></div>
+        <div class="row"><label for="apr">Interest rate <output id="o_apr"></output></label><input type="range" id="apr" min="1" max="20" step="0.5"><div class="fl" id="f_apr"></div><p class="note" style="margin-top:6px">Home equity loans average about 8.7%. Unsecured loans often cost 10% to 15% or more.</p></div>
+        <div class="row"><label for="term">Loan term <output id="o_term"></output></label><input type="range" id="term" min="2" max="20" step="1"></div>
+        <div class="row"><label for="down">Cash down on financed purchases <output id="o_down"></output></label><input type="range" id="down" min="0" max="50" step="5"></div>
+      </div>
+      </div>
+      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button><button type="button" class="reset replay" id="replay">Replay with these numbers ▶</button></div>
+    </section>
+
+      <section class="card">
+        <h2 class="step">Step 3: How each path plays out</h2>
+        <div class="story">
+          <div><h3 class="r">Replace now</h3><ol id="storyNow"></ol></div>
+          <div><h3 class="p">Patch, then replace</h3><ol id="storyPatch"></ol></div>
+        </div>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2 class="step">Step 4: The two paths compared</h2>
+        <p class="verdict" id="verdict"></p>
+        <div class="tiles">
+          <div class="tile r"><div class="k">Replace now, total through year <span class="hy">20</span></div><div class="v" id="tNow"></div></div>
+          <div class="tile p"><div class="k">Patch, then replace, total through year <span class="hy">20</span></div><div class="v" id="tPatch"></div></div>
+          <div class="tile"><div class="k">Difference</div><div class="v" id="tDiff"></div></div>
+        </div>
+        <div class="legend">
+          <span><i style="border-color:var(--replace)"></i>Replace now</span>
+          <span><i style="border-color:var(--patch)"></i>Patch, then replace</span>
+        </div>
+        <div class="chartbox"><canvas id="chart" role="img" aria-label="Line chart of cumulative cost over the chosen timeline for replacing now and for patching then replacing."></canvas></div>
+        <p class="note" id="chartNote"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="step">Step 5: Patch path schedule</h2>
+        <table class="sched"><thead><tr><th>Purchase</th><th>Year</th><th>Price</th></tr></thead><tbody id="sched"></tbody></table>
+        <p class="note">Damage is paid in cash when a repair runs out. No credit is given for roof life left at the end of the timeline.</p>
+      </section>
+
+      <section class="card anim" id="animCard">
+        <h2 class="step">Step 6: Watch it play out</h2>
+        <p class="note" style="margin:-6px 0 12px">Press Play. The years fast-forward and pause at every repair and replacement so you can see what happens and what it costs.</p>
+        <div class="pills" role="group" aria-label="Sections">
+          <button type="button" data-act="0">1 Side by side</button><button type="button" data-act="2">2 End of life</button><button type="button" data-act="3">3 Verdict</button>
+        </div>
+        <div class="bar">
+          <button type="button" class="play" id="aPlay">Play</button>
+          <button type="button" id="aRestart">Restart</button>
+          <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
+          <div class="yr" id="aYearBox"></div>
+        </div>
+        <div class="stage">
+          <div class="hl" id="aHead"></div>
+          <div class="hlsub" id="aSub"></div>
+          <div class="yearrow">
+            <div class="bigyear">Year <b id="aYr">0</b></div>
+            <div class="ff" id="aFF" aria-hidden="true">&#9654;&#9654;</div>
+            <div class="track" id="aTrack" aria-hidden="true"><i class="headdot" id="aHeadDot"></i></div>
+          </div>
+          <input type="range" id="aScrub" min="0" max="10" step="0.05" value="0" aria-label="Drag to move through the years" style="display:none;width:100%;margin:2px 0 10px">
+          <div class="gapline" id="aGap"></div>
+          <div class="duo" id="duo">
+            <div class="pane"><div class="ptitle" id="ptitle0">Repair, then replace</div>
+              <div class="stage3d" id="stage3d0"><canvas id="three0" aria-hidden="true"></canvas>
+                <div class="thermo" aria-hidden="true"><i id="th0"></i></div><div class="tmark" id="tm0"></div>
+                <div class="hud hl-l" id="hudSpent0"></div><div class="ptag" id="ptag0"></div>
+                <div class="chip3 dark" id="chipA0"></div><div class="chip3 warn" id="chipB0"></div></div>
+              <div class="pcap" id="cap0" aria-hidden="true"></div></div>
+            <div class="pane"><div class="ptitle" id="ptitle1">Replace now</div>
+              <div class="stage3d" id="stage3d1"><canvas id="three1" aria-hidden="true"></canvas>
+                <div class="thermo" aria-hidden="true"><i id="th1"></i></div><div class="tmark" id="tm1"></div>
+                <div class="hud hl-l" id="hudSpent1"></div><div class="ptag" id="ptag1"></div>
+                <div class="chip3 dark" id="chipA1"></div><div class="chip3 warn" id="chipB1"></div></div>
+              <div class="pcap" id="cap1" aria-hidden="true"></div></div>
+          </div>
+          <svg id="scene" viewBox="0 0 400 250" role="img" aria-label="Illustration of a house. The roof is patched, leaks, and is eventually replaced as the years pass. The text above describes each step.">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6d2"/><stop offset="1" stop-color="#f0c7a2"/></linearGradient>
+              <clipPath id="roofClip"><polygon points="88,142 136,90 264,90 312,142"/></clipPath>
+            </defs>
+            <rect width="400" height="250" fill="url(#sky)"/>
+            <circle id="sun" r="13" fill="#f6a645" opacity=".9"/>
+            <rect y="220" width="400" height="30" fill="#8a6a45"/>
+            <rect y="214" width="400" height="10" fill="#a4b57c"/>
+            <g id="trees"><polygon points="22,214 40,150 58,214" fill="#6b8e3d"/><polygon points="40,150 58,214 40,214" fill="#557a2f"/><polygon points="344,214 364,140 384,214" fill="#6b8e3d"/><polygon points="364,140 384,214 364,214" fill="#557a2f"/></g>
+            <rect x="112" y="146" width="176" height="70" fill="#e6e1d3"/>
+            <g stroke="#cfc8b8" stroke-width="1"><line x1="112" y1="160" x2="288" y2="160"/><line x1="112" y1="174" x2="288" y2="174"/><line x1="112" y1="188" x2="288" y2="188"/><line x1="112" y1="202" x2="288" y2="202"/></g>
+            <rect x="132" y="164" width="30" height="36" fill="#2d3b57"/><rect x="238" y="164" width="30" height="36" fill="#2d3b57"/><rect x="188" y="172" width="26" height="44" fill="#2d3b57"/>
+            <ellipse id="stain" cx="253" cy="176" rx="12" ry="16" fill="#4f83b0" opacity="0"/>
+            <rect x="230" y="68" width="22" height="36" fill="#c75b2c"/>
+            <polygon id="roof" points="88,142 136,90 264,90 312,142" fill="#8a7468"/>
+            <g id="shingles" clip-path="url(#roofClip)"></g>
+            <g id="cracks" stroke="#2a2220" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0"><polyline points="150,104 160,120 152,138"/><polyline points="244,98 234,116 246,136"/><polyline points="196,100 204,112 198,126"/></g>
+            <g id="patches"></g>
+            <g fill="#2b2b2f"><rect x="160" y="100" width="5" height="13"/><rect x="196" y="97" width="5" height="13"/><rect x="226" y="100" width="5" height="13"/></g>
+            <rect x="84" y="142" width="232" height="6" fill="#d4cdc0"/>
+            <g id="drops" fill="#4f83b0"><circle r="2.4"/><circle r="2.4"/><circle r="2.4"/></g>
+            <g id="ladder" opacity="0"><rect x="294" y="104" width="4" height="116" fill="#9aa3ad"/><rect x="312" y="104" width="4" height="116" fill="#9aa3ad"/><g stroke="#9aa3ad" stroke-width="3"><line x1="298" y1="120" x2="312" y2="120"/><line x1="298" y1="140" x2="312" y2="140"/><line x1="298" y1="160" x2="312" y2="160"/><line x1="298" y1="180" x2="312" y2="180"/><line x1="298" y1="200" x2="312" y2="200"/></g></g>
+            <g id="truck" transform="translate(-160,184)">
+              <rect x="0" y="22" width="130" height="20" rx="4" fill="#26334f"/>
+              <polygon points="0,22 12,6 58,6 70,22" fill="#26334f"/><polygon points="16,10 32,10 32,22 8,22" fill="#aebdd4"/>
+              <rect x="70" y="12" width="60" height="12" fill="#1d2840"/>
+              <circle cx="40" cy="15" r="3.2" fill="#e8742b"/>
+              <circle cx="28" cy="42" r="10" fill="#1c1c1c"/><circle cx="28" cy="42" r="4" fill="#8a8f98"/>
+              <circle cx="102" cy="42" r="10" fill="#1c1c1c"/><circle cx="102" cy="42" r="4" fill="#8a8f98"/>
+            </g>
+            <g id="chip1" opacity="0"><rect x="-44" y="-14" width="88" height="26" rx="13" fill="#1d2330"/><text id="chip1t" text-anchor="middle" y="4" font-size="14" font-weight="700" fill="#fff"></text></g>
+            <g id="chip2" opacity="0"><rect x="-72" y="-13" width="144" height="24" rx="12" fill="#c2410c"/><text id="chip2t" text-anchor="middle" y="4" font-size="12" font-weight="700" fill="#fff"></text></g>
+          </svg>
+        </div>
+        <p class="spent" id="aSpent"></p>
+        <div class="chartbox" style="height:300px"><canvas id="animChart" role="img" aria-label="Chart of total spent on each path as the years pass."></canvas></div>
+        <p class="done" id="aNote"></p>
+        <div class="sr" id="aLive" aria-live="polite"></div>
+      </section>
+  </div>
+</div>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/three.min.js"></script>
+<script>
+let H = 20, E = 20, STORY = {now:[], patch:[]};
+const DEFAULTS = {replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, finRoof:1, finRepair:0, apr:8, term:10, down:0};
+const state = Object.assign({}, DEFAULTS);
+
+function pmt(P, aprPct, years){
+  const r = aprPct/100/12, n = years*12;
+  return r === 0 ? P/n : P*r/(1 - Math.pow(1+r, -n));
+}
+function roofPrice(s, t){ return s.replaceCost * Math.pow(1 + s.growth/100, t); }
+function roofsFrom(s, t0, fin){
+  const list = [];
+  list.push({t:t0, amount:roofPrice(s,t0), fin, kind:'roof', label:'Replacement'}); // one replacement per path
+  return list;
+}
+function buildPaths(s){
+  const now = roofsFrom(s, 0, !!s.finRoof);
+  const patch = [];
+  for(let i=0;i<s.maxRepairs;i++){
+    const t = i*s.yearsPer;
+    patch.push({t, amount:s.repair1 + i*s.repairInc, fin:!!s.finRepair, label:'Repair '+(i+1)});
+  }
+  const dmg = s.damage * s.failChance / 100;
+  if(dmg > 0) for(let i=0;i<s.maxRepairs;i++){
+    const t = (i+1)*s.yearsPer;
+    patch.push({t, amount:dmg, fin:false, label:'Water damage, repair '+(i+1)+' fails'});
+  }
+  const tr = s.maxRepairs*s.yearsPer;
+  patch.push(...roofsFrom(s, tr, !!s.finRoof));
+  return {now, patch};
+}
+function cum(list, month, inclusive, s){
+  let y = 0;
+  for(const p of list){
+    const pm = p.t*12;
+    if(month < pm || (!inclusive && month === pm)) continue;
+    if(!p.fin) y += p.amount;
+    else y += p.amount*s.down/100 + pmt(p.amount*(1 - s.down/100), s.apr, s.term) * Math.min(month - pm, s.term*12);
+  }
+  return y;
+}
+function series(list, s){
+  const cashMonths = new Set(list.filter(p=>!p.fin || s.down>0).map(p=>p.t*12));
+  const pts = [];
+  const lastM = Math.min(E*12, Math.max(0, ...list.map(p => p.t*12 + (p.fin ? s.term*12 : 0))));
+  for(let m=0; m<=lastM; m++){
+    if(cashMonths.has(m)) pts.push({x:m/12, y:cum(list,m,false,s)});
+    pts.push({x:m/12, y:cum(list,m,true,s)});
+  }
+  return pts;
+}
+function compute(s){
+  const {now, patch} = buildPaths(s);
+  // one roof per path; the comparison ends at the last payment on either path
+  E = Math.max(1, ...[...now, ...patch].map(p => p.t + (p.fin ? s.term : 0)));
+  const totNow = cum(now, E*12, true, s), totPatch = cum(patch, E*12, true, s);
+  return {now, patch, totNow, totPatch, extended: false};
+}
+
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const FLAGS = {
+  roofLife:[
+    {test:v=>v<10, msg:'Most roofs last longer than this. 15 years is a typical average.', fix:15},
+    {test:v=>v>20, msg:'Few roofs last longer than 20 years.', fix:20}],
+  yearsPer:[{test:v=>v>5, msg:'One repair rarely buys more than 3 to 5 years.', fix:3}],
+  maxRepairs:[{test:v=>v>3, msg:'Most roofs can take only 2 or 3 repairs before replacement.', fix:2}],
+  growth:[{test:v=>v<4||v>6, msg:'Projections for roofing prices fall between 4% and 6% a year.', fix:5}],
+  apr:[{test:v=>v<3||v>15, msg:'This is outside typical loan rates.', fix:8}],
+  repair1:[
+    {test:v=>v>=state.replaceCost*0.5, msg:'A single repair this large is close to a replacement.', fix:Math.round(DEFAULTS.repair1)},
+    // age-based guidance: national averages run about $1,150 with a normal range of $400 to $1,950; older roofs skew higher
+    {test:v=>state.roofAge<10 && v>1950, msg:()=>'A roof this young usually needs a repair in the $400 to $1,950 range nationally. ' + money(state.repair1) + ' is high.', fix:1150},
+    {test:v=>state.roofAge>=10 && state.roofAge<15 && v>3000, msg:()=>'At ' + state.roofAge + ' years old, most repairs still run $400 to $1,950 nationally. ' + money(state.repair1) + ' is high.', fix:1500},
+    {test:v=>state.roofAge>=15 && v<1000, msg:()=>'At ' + state.roofAge + ' years old, repairs usually run above the $1,150 national average, and insurance claims average $4,699.', fix:2000}
+  ],
+  roofAge:[
+    {test:v=>v>=state.roofLife, msg:()=>'A ' + state.roofAge + '-year-old roof is at or past the ' + state.roofLife + '-year lifespan you set, so repairs are less likely to hold.'}
+  ]
+};
+const FMT = {
+  replaceCost:money, roofLife:v=>v+' years', growth:v=>v+'%', repair1:money, repairInc:v=>'+'+money(v),
+  yearsPer:v=>v+(v==1?' year':' years'), maxRepairs:v=>v, damage:money, failChance:v=>v+'%', apr:v=>v+'%', term:v=>v+' years', down:v=>v+'%', roofAge:v=>v+(v==1?' year':' years'), horizon:v=>v+' years'
+};
+
+function payNote(p, s){
+  const amount = p.amount, down = amount*s.down/100, loan = amount - down;
+  const m = pmt(loan, s.apr, s.term);
+  let txt = 'financed at ' + s.apr + '% over ' + s.term + ' years' + (down>0 ? ' with ' + money(down) + ' down' : '') + ', about ' + money(m) + ' a month';
+  txt += ', paid off in year ' + (Math.round((p.t + s.term)*10)/10);
+  return txt;
+}
+function stories(s, r){
+  const li = (t, txt) => '<li><b>Year ' + t + '</b><span>' + txt + '</span></li>';
+  const now = [];
+  const roofs = r.now.filter(p=>p.kind!=='x');
+  roofs.forEach((p,i)=>{
+    now.push(li(p.t, (i===0 ? 'You replace the roof for ' : 'The roof wears out and you replace it for ') + '<b style="color:var(--ink)">' + money(p.amount) + '</b>' + (s.finRoof ? ' (' + payNote(p, s) + ')' : '') + '.'));
+  });
+  now.push('<li class="tot"><b>Total</b><span>' + money(r.totNow) + ' through year ' + E + '</span></li>');
+  const pt = [];
+  const dmg = s.damage * s.failChance / 100;
+  const dmgTxt = (n) => {
+    if(!(s.damage > 0 && s.failChance > 0)) return n===0 ? '' : '';
+    return s.failChance === 100 ? ', causing ' + money(s.damage) + ' in water damage' : ', with a ' + s.failChance + '% chance of ' + money(s.damage) + ' in water damage (expected ' + money(dmg) + ')';
+  };
+  const bold = v => '<b style="color:var(--ink)">' + money(v) + '</b>';
+  const roofP = r.patch.filter(p=>p.kind==='roof');
+  if(s.maxRepairs === 0){
+    roofP.forEach((p,i)=>pt.push(li(p.t, 'You replace the roof right away for ' + bold(p.amount) + (s.finRoof ? ' (' + payNote(p, s) + ')' : '') + '.')));
+  } else {
+    for(let i=0;i<s.maxRepairs;i++){
+      const t = i*s.yearsPer;
+      const cost = s.repair1 + i*s.repairInc;
+      if(i===0) pt.push(li(t, 'You repair the roof for ' + bold(cost) + (s.finRepair ? ' (' + payNote({amount:cost, t}, s) + ')' : '') + '.'));
+      else pt.push(li(t, 'Repair ' + i + ' ' + (s.failChance===100 ? 'fails' : 'may fail') + dmgTxt(i) + '. You repair it again for ' + bold(cost) + (s.finRepair ? ' (' + payNote({amount:cost, t}, s) + ')' : '') + '.'));
+    }
+    const tr = s.maxRepairs*s.yearsPer;
+    if(true){
+      const first = roofP[0];
+      pt.push(li(tr, 'Repair ' + s.maxRepairs + ' ' + (s.failChance===100 ? 'fails' : 'may fail') + dmgTxt(s.maxRepairs) + '. The roof needs replacing, and a new one now costs ' + bold(first.amount) + ' (prices rose ' + s.growth + '% a year)' + (s.finRoof ? ', ' + payNote(first, s) : '') + '.'));
+      roofP.slice(1).forEach(p=>pt.push(li(p.t, 'That roof wears out and you replace it for ' + bold(p.amount) + '.')));
+    } else {
+      pt.push(li(H, 'The last repair is still holding at the end of the timeline.'));
+    }
+  }
+  pt.push('<li class="tot"><b>Total</b><span>' + money(r.totPatch) + ' through year ' + E + '</span></li>');
+  const parseEv = arr => arr.map(h=>{const m=h.match(/<li><b>Year ([\d.]+)<\/b><span>([\s\S]*?)<\/span><\/li>/); return m ? {t:parseFloat(m[1]), html:m[2]} : null;}).filter(Boolean);
+  STORY = {now:parseEv(now), patch:parseEv(pt)};
+  document.getElementById('storyNow').innerHTML = now.join('');
+  document.getElementById('storyPatch').innerHTML = pt.join('');
+}
+let chart, priceChart;
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function render(){
+  H = state.roofLife; // price chart spans one roof's lifespan
+  const r = compute(state);
+  document.querySelectorAll('.hy').forEach(e=>e.textContent = E);
+  const diff = r.totPatch - r.totNow;
+  const verdict = document.getElementById('verdict');
+  if(Math.abs(diff) < 250){
+    verdict.innerHTML = 'The two paths cost about the same through year '+E+'.<small>The difference is under $250, so other factors should decide.</small>';
+  } else if(diff > 0){
+    verdict.innerHTML = 'Replacing now costs ' + money(diff) + ' less through year '+E+'.<small>Patching first saves money early but costs more in total with these assumptions.</small>';
+  } else {
+    verdict.innerHTML = 'Patching first costs ' + money(-diff) + ' less through year '+E+'.<small>With these assumptions, putting off the replacement comes out cheaper.</small>';
+  }
+  document.getElementById('tNow').textContent = money(r.totNow);
+  document.getElementById('tPatch').textContent = money(r.totPatch);
+  document.getElementById('tDiff').textContent = (diff>=0?'+':'-') + money(Math.abs(diff));
+  document.getElementById('chartNote').textContent = 'Each path buys one replacement roof. The comparison ends at the last payment on either path (year ' + E + '). No credit is given for roof life left.';
+
+  stories(state, r);
+  const tb = document.getElementById('sched'); tb.innerHTML = '';
+  const rows = r.patch.slice().sort((a,b)=>a.t-b.t);
+  if(!rows.length){ tb.innerHTML = '<tr><td colspan="3">No purchases in this window.</td></tr>'; }
+  rows.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+p.label+(p.fin?' (financed)':'')+'</td><td>'+p.t+'</td><td>'+money(p.amount)+'</td>';
+    tb.appendChild(tr);
+  });
+
+  const colNow = css('--replace'), colPatch = css('--patch'), grid = css('--line'), tick = css('--muted');
+  const dNow = series(r.now, state), dPatch = series(r.patch, state);
+  const top = Math.max(r.totNow, r.totPatch);
+  const step = top > 60000 ? 10000 : top > 25000 ? 5000 : 2500;
+  const ymax = Math.ceil(top*1.08/step)*step;
+  const ds = [
+    {label:'Replace now', data:dNow, borderColor:colNow, backgroundColor:colNow, borderWidth:2.5, pointRadius:0, tension:0},
+    {label:'Patch, then replace', data:dPatch, borderColor:colPatch, backgroundColor:colPatch, borderWidth:2.5, pointRadius:0, tension:0, borderDash:[]},
+    {label:'Replace now: last payment', data:dNow.slice(-1), showLine:false, clip:false, borderColor:colNow, backgroundColor:colNow, pointRadius:6, pointHoverRadius:8},
+    {label:'Patch, then replace: last payment', data:dPatch.slice(-1), showLine:false, clip:false, borderColor:colPatch, backgroundColor:colPatch, pointRadius:6, pointHoverRadius:8}
+  ];
+  if(!chart){
+    chart = new Chart(document.getElementById('chart'), {
+      type:'line', data:{datasets:ds},
+      options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'nearest', intersect:false},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)+' by year '+(Math.round(c.parsed.x*10)/10)}}},
+        scales:{
+          x:{type:'linear', min:0, max:E, ticks:{stepSize:E>24?5:2, color:tick}, grid:{display:false}, border:{color:grid}, title:{display:true, text:'Years from today', color:tick}},
+          y:{min:0, max:ymax, ticks:{color:tick, stepSize:step, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}, title:{display:true, text:'Total spent', color:tick}}
+        }}
+    });
+  } else {
+    chart.data.datasets = ds;
+    chart.options.scales.x.max = E; chart.options.scales.x.ticks.stepSize = E>24?5:2;
+    chart.options.scales.y.max = ymax; chart.options.scales.y.ticks.stepSize = step;
+    chart.options.scales.x.ticks.color = tick; chart.options.scales.y.ticks.color = tick;
+    chart.options.scales.x.title.color = tick; chart.options.scales.y.title.color = tick;
+    chart.options.scales.y.grid.color = grid; chart.options.scales.x.border.color = grid;
+    chart.update();
+  }
+  // roof price chart
+  const pr = [], g = state.growth/100;
+  for(let t=0;t<=H;t++) pr.push({x:t, y:Math.round(state.replaceCost*Math.pow(1+g,t))});
+  const pEnd = pr[pr.length-1].y, pTop = Math.ceil(pEnd*1.1/5000)*5000;
+  document.getElementById('priceNote').textContent = 'At ' + state.growth + '% a year, a roof that costs ' + money(state.replaceCost) + ' today costs ' + money(pEnd) + ' in year ' + H + ' (+' + money(pEnd-state.replaceCost) + ').';
+  const pds = [{label:'Price of a new roof', data:pr, showLine:false, clip:false, backgroundColor:'#f5b800', borderColor:'#9a6b00', borderWidth:1.5, pointRadius:H>24?4:5, pointHoverRadius:7, pointHitRadius:10}];
+  if(!priceChart){
+    priceChart = new Chart(document.getElementById('priceChart'), {
+      type:'line', data:{datasets:pds},
+      options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'nearest', axis:'x', intersect:false},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>money(c.parsed.y)+' in year '+c.parsed.x}}},
+        scales:{
+          x:{type:'linear', min:0, max:H, ticks:{stepSize:H>24?5:2, color:tick}, grid:{display:false}, border:{color:grid}, title:{display:true, text:'Years from today', color:tick}},
+          y:{min:0, max:pTop, ticks:{color:tick, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}, title:{display:true, text:'Price of a new roof', color:tick}}
+        }}
+    });
+  } else {
+    priceChart.data.datasets = pds;
+    priceChart.options.scales.x.max = H; priceChart.options.scales.x.ticks.stepSize = H>24?5:2;
+    priceChart.options.scales.y.max = pTop;
+    priceChart.options.scales.x.ticks.color = tick; priceChart.options.scales.y.ticks.color = tick;
+    priceChart.options.scales.x.title.color = tick; priceChart.options.scales.y.title.color = tick;
+    priceChart.options.scales.y.grid.color = grid; priceChart.options.scales.x.border.color = grid;
+    priceChart.update();
+  }
+  setupAnim(r, ymax, colNow, colPatch, grid, tick);
+}
+
+/* ---- Step 6: animation. Plain JS, no network or AI calls ---- */
+const A = {act:3, cur:0, playing:false, speed:1, hold:0, holdTotal:1, gap:0, shownT:-1, last:0, raf:0, callout:null, r:null, ser:{}, chart:null, X:20, tr:0, ymax:0, cols:{}};
+const endYear = (list) => Math.min(E, Math.max(0, ...list.map(p => p.t + (p.fin ? state.term : 0))));
+const plain = h => h.replace(/<[^>]+>/g, '');
+const rgba = (hex, a) => { const h = hex.replace('#',''); const n = parseInt(h.length===3 ? h.split('').map(c=>c+c).join('') : h, 16); return 'rgba(' + (n>>16&255) + ',' + (n>>8&255) + ',' + (n&255) + ',' + a + ')'; };
+const ACTS = ['patch','now','life','verdict'];
+function actInfo(){
+  const r = A.r;
+  return [
+    {list:r.patch, ev:STORY.patch, end:E, lineEnd:endYear(r.patch), color:A.cols.patch, name:'Patch, then replace'},
+    {list:r.now, ev:STORY.now, end:E, lineEnd:endYear(r.now), color:A.cols.now, name:'Replace now'}
+  ];
+}
+function headPts(ser, list, end){
+  const x = Math.min(A.cur, end);
+  const pts = ser.filter(p => p.x <= x + 1e-9);
+  if(!pts.length || pts[pts.length-1].x < x - 1e-9) pts.push({x, y:cum(list, x*12, true, state)});
+  return pts;
+}
+function wrapText(ctx, text, maxW){
+  const words = text.split(' '), lines = []; let cur = '';
+  for(const w of words){ const t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+  if(cur) lines.push(cur); return lines;
+}
+function roundRect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const overlay = {id:'animOverlay', afterDatasetsDraw(chart){
+  if(!A.r) return;
+  const ctx = chart.ctx, area = chart.chartArea, xs = chart.scales.x, ys = chart.scales.y;
+  const ink = css('--ink'), surf = css('--surface'), muted = css('--muted');
+  ctx.save(); ctx.font = '13px ' + css('--font');
+  // direct labels at the end of each line (act 0 and the verdict)
+  if(A.act === 0 || A.act === 3){
+    ctx.font = '700 12px ' + css('--font'); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const ends = [[1, 'Repair path', A.cols.patch], [0, 'Replace now', A.cols.nowT]].map(([i, nm, col]) => { const d = chart.data.datasets[i].data, p = d[d.length-1]; return p ? {nm, col, x:xs.getPixelForValue(p.x), y:ys.getPixelForValue(p.y), v:p.y} : null; }).filter(Boolean);
+    if(ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 16){ const hi = ends[0].y <= ends[1].y ? ends[0] : ends[1], lo = hi === ends[0] ? ends[1] : ends[0]; hi.y -= 8; lo.y += 16; }
+    ends.forEach(e => { const t = e.nm + ' ' + money(e.v), w = ctx.measureText(t).width, x = Math.min(area.right - 2, Math.max(area.left + w + 2, e.x - 8)); ctx.fillStyle = surf; ctx.globalAlpha = 0.85; ctx.fillRect(x - w - 3, e.y - 17, w + 6, 16); ctx.globalAlpha = 1; ctx.fillStyle = e.col; ctx.fillText(t, x, e.y - 4); });
+    if(A.cross && (A.act === 3 || A.cur >= A.cross.t - 1e-9)){
+      const cx = xs.getPixelForValue(A.cross.t), cy = ys.getPixelForValue(A.cross.v), yr = Math.round(A.cross.t*10)/10, tx = 'Year ' + (Number.isInteger(yr) ? yr : yr.toFixed(1)) + ': repair path overtakes';
+      ctx.font = '700 11px ' + css('--font'); const tw = ctx.measureText(tx).width, left = cx - tw/2 < area.left + 4, rt = cx + tw/2 > area.right - 4, lx = left ? area.left + 4 : rt ? area.right - 4 - tw : cx - tw/2;
+      ctx.globalAlpha = 0.85; ctx.fillStyle = surf; ctx.fillRect(lx - 3, cy - 36, tw + 6, 15); ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = css('--ink'); ctx.fillText(tx, lx, cy - 25);
+      ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7); ctx.fillStyle = surf; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = css('--ink'); ctx.stroke();
+    }
+    ctx.font = '13px ' + css('--font'); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  }
+  // callout on the chart for the current repair or replacement, fading in and out
+  if(false && A.act <= 1 && A.callout && A.hold > 0){
+    const el = A.holdTotal - A.hold;
+    const alpha = Math.max(0, Math.min(1, el/0.25) * Math.min(1, A.hold/0.6));
+    const c = A.callout, pxp = xs.getPixelForValue(c.t), pyp = ys.getPixelForValue(c.y);
+    const w = Math.min(area.width*0.78, 300), pad = 10, lh = 17;
+    const lines = wrapText(ctx, c.text, w - pad*2), h = lines.length*lh + pad*2;
+    let x0 = area.left + 8, y0 = area.top + 8;
+    if(pyp < y0 + h + 12 && pxp < x0 + w + 12){ x0 = area.right - w - 8; y0 = area.bottom - h - 8; }
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = c.color; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(Math.min(Math.max(pxp, x0+14), x0+w-14), y0 < pyp ? y0+h : y0); ctx.lineTo(pxp, pyp); ctx.stroke();
+    ctx.beginPath(); ctx.arc(pxp, pyp, 10, 0, Math.PI*2); ctx.stroke();
+    roundRect(ctx, x0, y0, w, h, 8); ctx.fillStyle = surf; ctx.fill(); ctx.strokeStyle = c.color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = ink; ctx.textBaseline = 'top';
+    lines.forEach((ln,i)=> ctx.fillText(ln, x0+pad, y0+pad+i*lh));
+  }
+  // end-of-life bars
+  if(A.act === 2){
+    const L = state.roofLife, tr = A.tr, p = Math.min(1, A.cur/3);
+    const px = v => xs.getPixelForValue(v), bh = 22, y1 = area.top + 40, y2 = y1 + 70;
+    const bar = (a, b, y, col, fillA, dashed) => {
+      const x0 = px(a), x1 = x0 + (px(b) - x0)*p;
+      roundRect(ctx, x0, y, Math.max(0, x1-x0), bh, 5); ctx.fillStyle = rgba(col, fillA); ctx.fill();
+      if(dashed){ ctx.setLineDash([4,3]); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+    };
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.font = '600 13px ' + css('--font');
+    ctx.fillStyle = A.cols.nowT; ctx.fillText('Replace now: one roof, ' + L + ' years', px(0), y1 - 8);
+    bar(0, L, y1, A.cols.now, 0.9, false);
+    ctx.fillStyle = A.cols.patch; ctx.fillText('Patch, then replace', px(0), y2 - 8);
+    if(tr > 0) bar(0, tr, y2, A.cols.patch, 0.22, true);
+    bar(tr, tr + L, y2, A.cols.patch, 0.9, false);
+    ctx.font = '12px ' + css('--font');
+    ctx.fillStyle = muted;
+    if(p > 0.95){
+      ctx.fillText(tr > 0 ? 'New roof bought in year ' + tr + ' after ' + state.maxRepairs + ' repair' + (state.maxRepairs===1?'':'s') : 'No repairs, roof bought in year 0', px(tr), y2 + bh + 16);
+      if(tr > 0 && px(tr) - px(0) > 70){ ctx.fillStyle = A.cols.patch; ctx.fillText('old roof', px(0)+6, y2 + 15); }
+      // end-of-life lines
+      const eol = (v, y, label, col) => { ctx.setLineDash([5,4]); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px(v), area.top); ctx.lineTo(px(v), area.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.textAlign = v > (xs.max*0.7) ? 'right' : 'left'; ctx.fillText(label, px(v) + (ctx.textAlign==='right' ? -5 : 5), y); };
+      ctx.font = '600 12px ' + css('--font');
+      eol(L, area.bottom - 8, 'Roof 1 wears out, year ' + L, A.cols.nowT);
+      eol(tr + L, area.bottom - 28, tr > 0 ? 'Patch roof wears out, year ' + (tr+L) : 'Wears out, year ' + L, A.cols.patch);
+      if(tr > 0){
+        const yb = y2 + bh + 44; ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px(L), yb); ctx.lineTo(px(tr+L), yb); ctx.moveTo(px(L), yb-5); ctx.lineTo(px(L), yb+5); ctx.moveTo(px(tr+L), yb-5); ctx.lineTo(px(tr+L), yb+5); ctx.stroke();
+        const lbl = '+' + tr + ' years of roof', lw = ctx.measureText(lbl).width; ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.fillText(lbl, Math.min(area.right - lw, Math.max(area.left, (px(L)+px(tr+L))/2 - lw/2)), yb - 8);
+      }
+    }
+  }
+  ctx.restore();
+}};
+/* ---- illustrated scene for Step 6 ---- */
+const PATCH_POS = [[158,118],[214,124],[184,106],[236,112],[130,126],[272,126]];
+function lerpHex(a, b, t){ const pa = parseInt(a.slice(1),16), pb = parseInt(b.slice(1),16); const c = sh => Math.round(((pa>>sh)&255)*(1-t) + ((pb>>sh)&255)*t); return '#' + [16,8,0].map(sh => c(sh).toString(16).padStart(2,'0')).join(''); }
+const ease = v => v*v*(3-2*v);
+function sceneEvents(act){
+  const s = state, r = A.r, out = [];
+  const finNote = p => s.finRoof ? ' Financed at ' + s.apr + '% over ' + s.term + ' years: about ' + money(pmt(p.amount*(1 - s.down/100), s.apr, s.term)) + ' a month' + (s.down > 0 ? ', ' + money(p.amount*s.down/100) + ' down' : '') + '.' : '';
+  const dmgS = (s.damage > 0 && s.failChance > 0) ? (s.failChance >= 100 ? 'Water damage: ' + money(s.damage) + '.' : 'There is a ' + s.failChance + '% chance of ' + money(s.damage) + ' in water damage (' + money(s.damage*s.failChance/100) + ' expected).') : '';
+  const dmgE = (s.damage > 0 && s.failChance > 0) ? s.damage*s.failChance/100 : 0;
+  if(act === 1){
+    const p = r.now[0], end = endYear(r.now);
+    out.push({t:0, kind:'roof', fail:false, amt:p.amount, head:'Replace it today.', sub:finNote(p).trim() || 'Paid in cash.'});
+    if(end > 0) out.push({t:end, kind:'paid', fail:false, head:'Paid off in year ' + end + '.', sub:'One roof, no repairs and no water damage. Total for this path: ' + money(r.totNow) + '.'});
+  } else {
+    const n = s.maxRepairs, tr = n*s.yearsPer, roofP = r.patch.filter(p => p.kind === 'roof')[0], end = endYear(r.patch);
+    if(n === 0) out.push({t:0, kind:'roof', fail:false, amt:roofP.amount, head:'Replace it today.', sub:finNote(roofP).trim() || 'Paid in cash.'});
+    else {
+      for(let i = 0; i < n; i++){
+        const t = i*s.yearsPer, cost = s.repair1 + i*s.repairInc;
+        if(i === 0) out.push({t, kind:'repair', fail:false, amt:cost, head:'Patch it today.', sub:'The repair costs ' + money(cost) + '.'});
+        else out.push({t, kind:'repair', fail:true, amt:cost, dmg:dmgE, head:'Repair ' + i + ' wears out.', sub:(dmgS ? dmgS + ' ' : '') + 'Patch it again for ' + money(cost) + '.'});
+      }
+      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. Time for a new roof.', sub:(dmgS ? dmgS + ' ' : '') + 'Roof prices rose ' + s.growth + '% a year while you waited.' + finNote(roofP)});
+    }
+    if(s.finRoof && end > tr) out.push({t:end, kind:'paid', fail:false, head:'Paid off in year ' + end + '.', sub:'Total for this path: ' + money(r.totPatch) + '.'});
+  }
+  return out;
+}
+function buildTrack(){
+  const tk = document.getElementById('aTrack'); if(!tk) return;
+  tk.querySelectorAll('.evdot').forEach(n => n.remove());
+  if(A.act !== 0 || !A.r) return;
+  [...sceneEvents(0), ...sceneEvents(1)].forEach(e => { const d = document.createElement('i'); d.className = 'evdot'; d.style.left = (e.t/E*100) + '%'; tk.appendChild(d); });
+}
+/* ---- 3D scene (three.js). Falls back to the SVG scene if WebGL is unavailable ---- */
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T3 = {ok:false, tried:false, run:false, last:0, list:[]};
+let STs = [null, null];
+const PATCH3 = [[-0.6,0.5,0.35],[1.5,-0.5,-0.3],[-2.2,-0.6,0.25],[0.3,-1.3,-0.2],[-1.4,1.3,-0.35],[2.3,1.2,0.3]];
+function init3D(){
+  if(T3.tried) return; T3.tried = true;
+  T3.list = [make3D(0), make3D(1)]; T3.ok = T3.list.every(Boolean);
+  if(!T3.ok) return;
+  if('IntersectionObserver' in window) new IntersectionObserver(es => { const v = es[0].isIntersecting; if(v && !T3.run){ T3.run = true; T3.last = performance.now(); requestAnimationFrame(loop3); } else if(!v) T3.run = false; }).observe(document.getElementById('duo'));
+  else { T3.run = true; requestAnimationFrame(loop3); }
+}
+function make3D(n){
+  try{
+    if(!window.THREE) return null;
+    const T = {n, tt:0};
+    const cv = document.getElementById('three' + n), host = document.getElementById('stage3d' + n);
+    const rn = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+    rn.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap; const maxAniso = rn.capabilities.getMaxAnisotropy();
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.2, 0.1, 120);
+    const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color:c, flatShading:true, roughness:0.95, metalness:0}, o || {}));
+    const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+    const box = (parent, w, h, d, c, x, y, z) => add(parent, new THREE.BoxGeometry(w,h,d), M(c), x, y, z);
+    // lights
+    scene.add(new THREE.HemisphereLight(0xfff4e6, 0xb7a58b, 0.75));
+    const sun = new THREE.DirectionalLight(0xffeccd, 0.85); sun.position.set(-9, 14, 10); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; const sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 14; sc.bottom = -10; sc.near = 1; sc.far = 50; scene.add(sun);
+    // diorama base
+    const dirt = M(0x8a6a45), grass = M(0xa4b57c);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(26, 1, 20), [dirt, dirt, grass, dirt, dirt, dirt]); base.position.y = -0.5; base.receiveShadow = true; scene.add(base);
+    const drive = new THREE.Mesh(new THREE.PlaneGeometry(13, 3.2), M(0xcfc8bb)); drive.rotation.x = -Math.PI/2; drive.position.set(-6, 0.02, 5.6); drive.receiveShadow = true; scene.add(drive);
+    // textures
+    const cvs = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
+    let seed = 5; const rnd = () => (seed = (seed*9301 + 49297) % 233280) / 233280;
+    const shingleTex = cvs(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0,0,w,h); for(let r = 0; r < 8; r++) for(let c = -1; c < 8; c++){ const x = c*32 + (r%2)*16, y = r*32, v = 205 + Math.floor(rnd()*50); g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x+1, y+1, 30, 30); } g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; for(let r = 0; r <= 8; r++){ g.beginPath(); g.moveTo(0, r*32); g.lineTo(w, r*32); g.stroke(); } });
+    shingleTex.repeat.set(5, 2);
+    const sidingTex = cvs(32, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0,0,w,h); g.fillStyle = 'rgba(0,0,0,.14)'; for(let y = 0; y < h; y += 16) g.fillRect(0, y, w, 2); });
+    sidingTex.repeat.set(8, 2);
+    const crackTex = cvs(256, 128, (g, w, h) => { g.clearRect(0,0,w,h); g.strokeStyle = 'rgba(25,18,15,.9)'; g.lineWidth = 2.2; g.lineCap = 'round'; for(const p of [[30,20,60,60,40,100],[120,10,140,50,125,95],[200,25,180,70,210,110],[85,60,100,85,90,120]]){ g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(p[2],p[3]); g.lineTo(p[4],p[5]); g.stroke(); } });
+    // house
+    const house = new THREE.Group(); scene.add(house);
+    add(house, new THREE.BoxGeometry(8, 3.2, 6), M(0xe6e1d3, {map:sidingTex}), 0, 1.6, 0);
+    box(house, 1.1, 1.3, 0.1, 0x2d3b57, -2.4, 1.7, 3.03); box(house, 1.1, 1.3, 0.1, 0x2d3b57, 2.4, 1.7, 3.03); box(house, 1.0, 2.0, 0.1, 0x2d3b57, 0, 1.0, 3.03);
+    const gableGeo = new THREE.BufferGeometry(); const gv = (x) => [x,3.2,-3, x,3.2,3, x,5.2,0];
+    gableGeo.setAttribute('position', new THREE.Float32BufferAttribute([...gv(4.001), ...gv(-4.001)], 3)); gableGeo.computeVertexNormals();
+    const gmat = M(0xe6e1d3, {side:THREE.DoubleSide}); house.add(new THREE.Mesh(gableGeo, gmat));
+    const roofMat = M(0x3f4a5c, {map:shingleTex});
+    const th = Math.atan(2/3);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.18, 4.0), roofMat); front.position.set(0, 4.25, 1.55); front.rotation.x = th; front.castShadow = front.receiveShadow = true; house.add(front);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.18, 4.0), roofMat); back.position.set(0, 4.25, -1.55); back.rotation.x = -th; back.castShadow = back.receiveShadow = true; house.add(back);
+    box(house, 1.0, 2.4, 1.0, 0xc75b2c, 2.7, 5.3, -0.7);
+    // roof edge details: ridge cap, chimney cap, fascia, gutters, downspouts
+    box(house, 1.2, 0.12, 1.2, 0x3a3a40, 2.7, 6.56, -0.7);
+    box(house, 8.9, 0.2, 0.36, 0x2b2f3a, 0, 5.4, 0);
+    for(const sz of [1, -1]){ box(house, 8.9, 0.25, 0.08, 0xf4f1ea, 0, 3.22, sz*3.25); box(house, 8.9, 0.15, 0.18, 0xcfd3da, 0, 3.0, sz*3.33); }
+    for(const x of [-4.1, 4.1]) box(house, 0.1, 3.0, 0.1, 0xcfd3da, x, 1.5, 3.33);
+    // trim, shutters, corner boards
+    for(const x of [-2.4, 2.4]){ box(house, 1.3, 1.5, 0.05, 0xf4f1ea, x, 1.7, 3.0); box(house, 0.34, 1.3, 0.07, 0x3d5a45, x - 0.88, 1.7, 3.05); box(house, 0.34, 1.3, 0.07, 0x3d5a45, x + 0.88, 1.7, 3.05); }
+    box(house, 1.3, 2.25, 0.05, 0xf4f1ea, 0, 1.12, 3.0);
+    for(const x of [-4, 4]) for(const z of [-3, 3]) box(house, 0.16, 3.2, 0.16, 0xf4f1ea, x, 1.6, z);
+    box(house, 0.08, 1.1, 1.1, 0x2d3b57, 4.03, 1.7, 0);
+    // front porch with posts
+    box(house, 2.7, 0.14, 1.6, 0xcfc8bb, 0, 0.07, 3.8);
+    for(const x of [-1.15, 1.15]) box(house, 0.14, 2.35, 0.14, 0xf4f1ea, x, 1.3, 4.5);
+    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.12, 2.0), roofMat); porchRoof.position.set(0, 2.72, 3.75); porchRoof.rotation.x = 0.2; porchRoof.castShadow = porchRoof.receiveShadow = true; house.add(porchRoof);
+    // side wing (garage) with its own gable roof
+    const wing = new THREE.Group(); house.add(wing);
+    add(wing, new THREE.BoxGeometry(4, 2.4, 5), M(0xe6e1d3, {map:sidingTex}), -6, 1.2, 0);
+    box(wing, 2.5, 1.7, 0.08, 0xb8bec7, -6, 0.9, 2.52);
+    for(let i = 0; i < 4; i++) box(wing, 2.5, 0.04, 0.1, 0x8f959f, -6, 0.35 + i*0.4, 2.54);
+    const wg = new THREE.BufferGeometry(); const wv = z => [-8,2.4,z, -4,2.4,z, -6,3.5,z];
+    wg.setAttribute('position', new THREE.Float32BufferAttribute([...wv(2.501), ...wv(-2.501)], 3)); wg.computeVertexNormals();
+    wing.add(new THREE.Mesh(wg, new THREE.MeshStandardMaterial({color:0xe6e1d3, flatShading:true, roughness:.95, side:THREE.DoubleSide})));
+    const wa = Math.atan(1.1/2.0);
+    for(const sx of [-1, 1]){ const pl = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.16, 5.7), roofMat); pl.position.set(-6 + sx*1.0, 2.95, 0); pl.rotation.z = -sx*wa; pl.castShadow = pl.receiveShadow = true; wing.add(pl); }
+    box(wing, 0.3, 0.2, 5.8, 0x2b2f3a, -6, 3.55, 0);
+    const crackMat = new THREE.MeshBasicMaterial({map:crackTex, transparent:true, opacity:0, depthWrite:false});
+    const cracks = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 3.8), crackMat); cracks.rotation.x = -Math.PI/2; cracks.position.y = 0.1; front.add(cracks);
+    const metal = M(0x9aa0a8, {roughness:.5, metalness:.5}), rubber = M(0x26262b), pipeM = M(0x3a3a40);
+    for(const [x,z] of [[-3.3,0.9],[3.4,-0.9]]){ const j = new THREE.Group(); j.position.set(x, 0.09, z);
+      const fl = add(j, new THREE.CylinderGeometry(0.15, 0.4, 0.1, 16), metal, 0, 0, 0);
+      add(j, new THREE.CylinderGeometry(0.17, 0.17, 0.1, 16), rubber, 0, 0.1, 0);
+      add(j, new THREE.CylinderGeometry(0.1, 0.1, 0.62, 16), pipeM, 0, 0.4, 0);
+      add(j, new THREE.CylinderGeometry(0.13, 0.13, 0.05, 16), pipeM, 0, 0.72, 0);
+      front.add(j); }
+    const bandTex = cvs(512, 200, (g, w, h) => {
+      g.clearRect(0, 0, w, h); const rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+      rr(4, 4, w - 8, h - 8, 90); g.fillStyle = '#ecc79e'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#c99a6a'; g.stroke();
+      g.fillStyle = 'rgba(150,100,60,.38)'; for(let x = 40; x < 190; x += 24) for(let y = 36; y < h - 20; y += 24) { g.beginPath(); g.arc(x + (y % 48 ? 0 : 12), y, 4.2, 0, 7); g.fill(); g.beginPath(); g.arc(w - x - (y % 48 ? 0 : 12), y, 4.2, 0, 7); g.fill(); }
+      rr(188, 22, 136, h - 44, 10); g.fillStyle = '#f8f3ea'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#d6c7b0'; g.stroke();
+      g.fillStyle = 'rgba(190,175,150,.55)'; for(let x = 206; x < 312; x += 18) for(let y = 40; y < h - 36; y += 18) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } });
+    bandTex.wrapS = bandTex.wrapT = THREE.ClampToEdgeWrapping;
+    const bandMat = new THREE.MeshStandardMaterial({map:bandTex, color:0xb9a48a, transparent:true, alphaTest:0.35, roughness:.85, metalness:0, side:THREE.DoubleSide});
+    const patches = PATCH3.map(([x,z,r]) => { const g = new THREE.Group(); g.position.set(x, 0.12, z); g.rotation.y = r;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.78), bandMat); pl.rotation.x = -Math.PI/2; pl.receiveShadow = true; g.add(pl);
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.08, 0.86), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.22, depthWrite:false})); sh.rotation.x = -Math.PI/2; sh.position.y = -0.04; g.add(sh);
+      g.scale.set(0,0,0); front.add(g); return g; });
+    // worker on the roof
+    const worker = new THREE.Group(); box(worker, .36, .55, .26, 0x111111, 0, .5, 0); box(worker, .3, .34, .22, 0x4a5568, 0, .12, 0); add(worker, new THREE.SphereGeometry(.17, 8, 6), M(0xf0c9a0), 0, .93, 0); add(worker, new THREE.SphereGeometry(.2, 8, 6, 0, Math.PI*2, 0, Math.PI/2), M(0xffffff), 0, 1.0, 0); worker.scale.set(0,0,0); worker.position.set(0, 0.2, 0.9); front.add(worker);
+    // water damage
+    const stainMat = new THREE.MeshBasicMaterial({color:0x4f83b0, transparent:true, opacity:0, depthWrite:false});
+    const stain = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.8), stainMat); stain.position.set(2.7, 2.0, 3.06); house.add(stain);
+    const dropMat = M(0x4f83b0, {emissive:0x2a5a85, emissiveIntensity:.4}); const drops = [0,1,2].map(k => { const d = add(house, new THREE.SphereGeometry(.09, 6, 5), dropMat, 2.3 + k*.5, 3, 3.5); d.visible = false; d.castShadow = false; return d; });
+    // ladder
+    const ladder = new THREE.Group(); box(ladder, .09, 4.8, .09, 0x9aa3ad, -.32, 0, 0); box(ladder, .09, 4.8, .09, 0x9aa3ad, .32, 0, 0); for(let i = 0; i < 9; i++) box(ladder, .64, .05, .06, 0x9aa3ad, 0, -2.1 + i*.5, 0); ladder.position.set(3.4, 2.35, 3.5); ladder.rotation.x = -0.2; ladder.scale.set(0,0,0); scene.add(ladder);
+    // truck
+    const truck = new THREE.Group(); box(truck, 4.2, .8, 1.8, 0x26334f, 0, .85, 0); box(truck, 1.7, 1.0, 1.7, 0x26334f, 1.2, 1.7, 0); box(truck, .06, .7, 1.4, 0xaebdd4, 2.06, 1.75, 0); box(truck, 2.4, .7, 1.75, 0x1d2840, -.9, 1.55, 0); add(truck, new THREE.SphereGeometry(.2, 8, 6), M(0xe8742b), 1.3, 2.0, .35);
+    const wheels = []; for(const [x,z] of [[-1.4,.95],[1.5,.95],[-1.4,-.95],[1.5,-.95]]){ const w = new THREE.Group(); const t = add(w, new THREE.CylinderGeometry(.5,.5,.35,10), M(0x1c1c1c), 0,0,0); t.rotation.x = Math.PI/2; const h = add(w, new THREE.CylinderGeometry(.22,.22,.38,8), M(0x8a8f98), 0,0,0); h.rotation.x = Math.PI/2; w.position.set(x, .5, z); truck.add(w); wheels.push(w); }
+    truck.position.set(-20, 0, 5.6); scene.add(truck);
+    // trees, bushes, clouds, sun
+    const tree = (x, z, k) => { const g = new THREE.Group(); box(g, .5, 1.2, .5, 0x6b4a2b, 0, .6, 0); add(g, new THREE.ConeGeometry(1.5, 2.6, 5), M(0x6b8e3d), 0, 2.2, 0); add(g, new THREE.ConeGeometry(1.1, 2.2, 5), M(0x5d8234), 0, 3.5, 0); g.position.set(x, 0, z); g.scale.set(k,k,k); scene.add(g); };
+    const clouds = [];
+    // size
+    const fit = () => { const w = host.clientWidth, h = host.clientHeight; if(!w || !h) return; rn.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); };
+    new ResizeObserver(fit).observe(host); fit();
+    cam.position.set(6, 6.2, 14); T.cpos = cam.position.clone(); T.look = new THREE.Vector3(0, 2.6, 0);
+    Object.assign(T, {rn, scene, camObj:cam, roofMat, crackMat, stainMat, patches, worker, drops, ladder, truck, wheels, clouds, host, front});
+    host.querySelectorAll('.chip3').forEach(c => c.style.opacity = 0);
+    return T;
+  } catch(err){ return null; }
+}
+function loop3(ts){
+  if(!T3.run || !T3.ok) return; requestAnimationFrame(loop3);
+  const dt = Math.min(0.05, (ts - T3.last)/1000); T3.last = ts;
+  T3.list.forEach((T, i) => { T.tt += dt; if(STs[i]) update3D(T, STs[i], dt); });
+}
+function update3D(T, P, dt){
+  const k = n => 1 - Math.exp(-dt*n);
+  if(!T.rc) T.rc = new THREE.Color(P.roofCol); T.rc.lerp(T.tc || (T.tc = new THREE.Color()), 0); T.tc.set(P.roofCol); T.rc.lerp(T.tc, k(5)); T.roofMat.color.copy(T.rc); T.crackMat.opacity += (P.cracks - T.crackMat.opacity)*k(5);
+  if(!T.pv) T.pv = T.patches.map(() => ({x:0, v:0}));
+  T.patches.forEach((g, i) => { const sp = T.pv[i], t = i < P.np ? 1 : 0; for(let q = 0; q < 2; q++){ const h = dt/2, acc = (t - sp.x)*150 - sp.v*14; sp.v += acc*h; sp.x += sp.v*h; } const n = Math.max(0, sp.x); g.scale.set(n, n, n); g.visible = n > 0.01; });
+  T.stainMat.opacity += (P.stain - T.stainMat.opacity)*k(4);
+  T.drops.forEach((d, i) => { d.visible = P.dripping; if(P.dripping){ const ph = ((T.tt/0.7) + i/3) % 1; d.position.y = 3.0 - ph*2.9; d.position.x = 2.3 + i*.5; } });
+  // truck drives in and out, wheels turn
+  const tx = -20 + 14*P.vis, dx = tx - T.truck.position.x; T.truck.position.x = tx; T.wheels.forEach(w => w.rotation.z -= dx/0.5);
+  const lad = P.vis > 0.5 ? 1 : 0; [T.ladder, T.worker].forEach(o => { const c = o.scale.x, n = c + (lad - c)*k(8); o.scale.set(n, n, n); }); T.worker.position.x += (P.workerX - T.worker.position.x)*k(4); T.worker.position.z += (P.workerZ - T.worker.position.z)*k(4); T.worker.position.y = 0.2 + (P.vis > 0.5 ? Math.abs(Math.sin(T.tt*5))*0.05 : 0);
+  // clouds drift faster while time is fast-forwarding
+  const drift = 0.35 + Math.min(4, Math.abs(P.yps))*0.9; T.clouds.forEach(c => { if(!reduceMotion) c.position.x += drift*dt; if(c.position.x > 24) c.position.x = -24; });
+  // camera: slow sway wide, push in on each repair or replacement
+  const sway = reduceMotion ? 0 : Math.sin(T.tt*0.25)*0.22, close = P.close;
+  const asp = T.camObj.aspect, fz = Math.max(1, 1.2/asp), R = (close ? 10.2 : 17.2)*fz, hgt = (close ? 5.4 : 6.4)*(0.6 + 0.4*fz), az = 0.34 + sway - (close ? 0.12 : 0);
+  const want = new THREE.Vector3(Math.sin(az)*R, hgt, Math.cos(az)*R), look = close ? new THREE.Vector3(P.workerX*0.5, 3.9, 1.2) : new THREE.Vector3(-1.5, 2.4, 0);
+  T.cpos.lerp(want, k(2.2)); T.look.lerp(look, k(2.6));
+  T.camObj.position.copy(T.cpos); T.camObj.lookAt(T.look);
+  T.rn.render(T.scene, T.camObj);
+  // overlay chips follow points in the scene
+  const w = T.host.clientWidth, h = T.host.clientHeight, v = new THREE.Vector3();
+  const place = (el, x, y, z, al, txt) => { if(txt !== undefined && el.textContent !== txt) el.textContent = txt; v.set(x, y, z).project(T.camObj); el.style.left = ((v.x*0.5 + 0.5)*w) + 'px'; el.style.top = ((-v.y*0.5 + 0.5)*h) + 'px'; el.style.opacity = al; };
+  place(document.getElementById('chipA' + T.n), P.workerX*0.4, 5.6 + P.chipRise*0.6, 1.2, P.chipAlpha, P.chipText);
+  place(document.getElementById('chipB' + T.n), 2.7, 0.9 + P.chipRise*0.5, 3.4, P.chip2Alpha, P.chip2Text);
+}
+function drawScene(){
+  const $ = id => document.getElementById(id), act = A.act, on = act === 0;
+  document.querySelector('.yearrow').style.display = on ? 'flex' : 'none';
+  $('scene').style.display = 'none'; $('duo').style.display = 'grid'; if(!on){ $('aScrub').style.display = 'none'; $('aGap').style.display = 'none'; }
+  const head = $('aHead'), sub = $('aSub'), C = A.callout, holding = !!(on && A.hold > 0 && C), el = holding ? A.holdTotal - A.hold : 0;
+  const hlAlpha = holding ? Math.min(1, el/0.2) * Math.min(1, A.hold/0.6) : 1;
+  const hl = t => t.replace(/\$[\d,]+/g, m => '<em>' + m + '</em>');
+  if(!on){
+    head.style.opacity = 1; sub.style.opacity = 1;
+    const d0 = Math.round(A.r.totPatch - A.r.totNow);
+    head.innerHTML = hl(Math.abs(d0) < 1 ? 'About the same cost either way.' : (d0 > 0 ? 'Replacing now costs ' + money(d0) + ' less.' : 'Patching first costs ' + money(-d0) + ' less.'));
+    sub.textContent = act === 2 ? 'Below: how long each roof lasts, and when each one wears out.' : 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
+  }
+  init3D();
+  const info = actInfo(), cur = on ? A.cur : E, L = state.roofLife, cap = Math.max(A.r.totNow, A.r.totPatch, 1);
+  const evsAll = [sceneEvents(0), sceneEvents(1)], NAMES = ['Repair, then replace', 'Replace now'], SHORT = ['Repair path', 'Replace now'];
+  const allT = [...new Set([...evsAll[0], ...evsAll[1]].map(e => e.t))].sort((x,y) => x-y), nx = allT.find(t => t > A.shownT + 1e-9);
+  const dN = Math.round(A.r.totPatch - A.r.totNow);
+  if(!on){}
+  else if(cur >= E - 1e-9 && !holding){
+    head.innerHTML = hl(Math.abs(dN) < 1 ? 'About the same cost either way.' : (dN > 0 ? 'Replacing now costs ' + money(dN) + ' less.' : 'Patching first costs ' + money(-dN) + ' less.'));
+    sub.textContent = 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
+  }
+  else if(holding){ head.textContent = 'Year ' + C.t + '.'; sub.textContent = [0,1].filter(p => C.evs[p]).map(p => SHORT[p] + ': ' + C.evs[p].head).join('  '); }
+  else if(A.playing){ head.textContent = 'Fast-forwarding…'; sub.textContent = nx !== undefined ? 'Next stop: year ' + nx + '. Each repair, replacement and payoff pauses the clock.' : 'Heading to year ' + E + '.'; }
+  else { head.textContent = cur <= 0 ? 'Repair vs. replace, side by side.' : 'Paused.'; sub.textContent = cur <= 0 ? 'Press Play to watch the years go by.' : 'Press Play to keep going.'; }
+  head.style.opacity = on ? hlAlpha : 1; sub.style.opacity = on ? hlAlpha : 1;
+  $('aYr').textContent = Math.floor(cur + 1e-9);
+  const sc = $('aScrub'); if(on){ sc.style.display = 'block'; sc.max = E; if(document.activeElement !== sc) sc.value = cur; }
+  $('aFF').classList.toggle('on', on && A.playing && !holding && A.gap <= 0);
+  const dot = $('aHeadDot'); if(dot) dot.style.left = (Math.min(cur, E)/E*100) + '%';
+  const FRESH = '#3f4a5c', WORN = '#8a7468';
+  for(let p = 0; p < 2; p++){
+    const a = info[p], evs = evsAll[p], rch = e => !on || e.t < cur - 1e-9 || (e.t <= cur + 1e-9 && A.shownT >= e.t - 1e-9), reached = evs.filter(rch), ce = holding ? C.evs[p] : null;
+    const roofEv = evs.find(e => e.kind === 'roof'), roofReached = !!(roofEv && rch(roofEv));
+    const oldAge = Math.min(1, (state.roofAge + cur)/L); let col;
+    if(roofReached){ col = lerpHex(FRESH, WORN, Math.min(1, Math.max(0, cur - roofEv.t)/L)); if(ce === roofEv) col = lerpHex(lerpHex(FRESH, WORN, Math.min(1,(state.roofAge + roofEv.t)/L)), FRESH, ease(Math.min(1, el/1.2))); }
+    else col = lerpHex(FRESH, WORN, oldAge);
+    const np = roofReached ? 0 : reached.filter(e => e.kind === 'repair').length, fails = reached.filter(e => e.fail).length;
+    const dripping = !!(ce && ce.fail && state.failChance > 0), active = !!(ce && ce.kind !== 'paid');
+    const al = ce ? Math.min(1, el/0.25) * Math.min(1, A.hold/0.6) : 0, rise = ce ? ease(Math.min(1, el/1.2)) : 0;
+    const age = roofReached ? Math.max(0, cur - roofEv.t) : state.roofAge + cur;
+    const cond = dripping ? 'Leaking' : age >= L ? 'Past its life' : age >= L*0.75 ? 'Worn' : age >= L*0.5 ? 'Aging' : age >= L*0.2 ? 'Good' : 'Like new';
+    const inc = !on || cur > 1e-9 || A.shownT >= 0, spent = cum(a.list, cur*12, inc, state);
+    STs[p] = {roofCol:col, cracks: roofReached ? 0 : Math.max(0, Math.min(0.9, (oldAge - 0.5)*2)), np, stain: fails ? Math.min(0.7, 0.2 + state.failChance/100*0.5) : 0, dripping,
+      vis: active ? Math.min(1, el/0.8) * Math.min(1, A.hold/0.8) : 0, workerX: np ? PATCH3[Math.min(np,6)-1][0] : 0.5, workerZ: np ? Math.min(1.6, PATCH3[Math.min(np,6)-1][1] + 0.75) : 0.9, close: active, yps: A.yps,
+      chipText: ce ? (ce.kind === 'paid' ? 'Paid off' : '+' + money(ce.amt)) : '', chipAlpha: al, chipRise: rise,
+      chip2Text: ce && ce.dmg > 0 ? money(ce.dmg) + ' expected' : '', chip2Alpha: ce && ce.dmg > 0 ? al : 0};
+    // caption under each house
+    const lr = reached[reached.length - 1], paidEv = evs.find(e => e.kind === 'paid'), nextEv = evs.find(e => e.t > cur + 1e-9), done = evs.length > 0 && reached.length === evs.length;
+    let cap_;
+    if(ce) cap_ = '<b>' + (ce.kind === 'paid' ? '' : 'Year ' + ce.t + ': ') + hl(plain(ce.head)) + '</b>' + hl(ce.sub);
+    else if(!lr) cap_ = 'Starting…';
+    else if(lr.kind === 'paid') cap_ = '<b>Paid off in year ' + lr.t + '.</b>Nothing more to pay on this path.';
+    else if(lr.kind === 'roof') cap_ = '<b>New roof is in.</b>' + (paidEv ? 'Payments continue until year ' + paidEv.t + '.' : 'Nothing more to pay.');
+    else cap_ = '<b>Patched.</b>' + (nextEv ? 'Holding up until year ' + nextEv.t + '.' : '');
+    if($('cap' + p).dataset.v !== cap_){ $('cap' + p).dataset.v = cap_; $('cap' + p).innerHTML = cap_; }
+    const tt = $('ptitle' + p); tt.style.background = a.color; { const m = /^#?([0-9a-f]{6})$/i.exec(a.color.trim()); let lum = 0; if(m){ const v = parseInt(m[1], 16); lum = (0.299*(v >> 16) + 0.587*((v >> 8) & 255) + 0.114*(v & 255))/255; } tt.style.color = lum > 0.55 ? '#1d2330' : '#fff'; } tt.textContent = NAMES[p] + (done ? '  ✓ done' : '');
+    $('th' + p).style.height = Math.min(100, spent/cap*100) + '%'; $('th' + p).style.background = a.color;
+    const other = cum(info[1-p].list, cur*12, inc, state), diff = Math.round(spent - other);
+    $('tm' + p).style.bottom = 'calc(12px + (100% - 116px) * ' + Math.min(1, other/cap) + ')'; $('tm' + p).style.borderTopColor = info[1-p].color; $('tm' + p).title = 'Where the other path is';
+    $('hudSpent' + p).innerHTML = '<span>Spent</span><b>' + money(spent) + '</b>';
+  }
+  const rp = evsAll[0].find(e => e.kind === 'roof'), rn = evsAll[1].find(e => e.kind === 'roof');
+  if(rp) $('ptag0').innerHTML = (rp.t > 0 ? 'Roof if you wait ' + rp.t + ' yrs' : 'Roof today') + '<b>' + money(rp.amt) + '</b>';
+  if(rn) $('ptag1').innerHTML = 'Roof today<b>' + money(rn.amt) + '</b>';
+  const incG = !on || cur > 1e-9 || A.shownT >= 0, dd = Math.round(cum(info[0].list, cur*12, incG, state) - cum(info[1].list, cur*12, incG, state)), gp = $('aGap');
+  gp.style.display = on ? 'block' : 'none'; gp.textContent = Math.abs(dd) < 1 ? 'So far: both paths have spent the same.' : 'So far: the repair path has spent ' + money(Math.abs(dd)) + (dd > 0 ? ' more.' : ' less.'); gp.style.color = dd > 0 ? info[0].color : A.cols.nowT;
+  if(T3.ok){ $('duo').dataset.gl = 1; if(!T3.run){ T3.run = true; T3.last = performance.now(); requestAnimationFrame(loop3); } }
+  if(!A.playing && holding && !A.dripRaf && STs.some(x => x.dripping)){ A.dripRaf = requestAnimationFrame(() => { A.dripRaf = 0; drawScene(); }); }
+}
+function drawAnim(){
+  if(!A.chart || !A.r) return;
+  const info = actInfo(), r = A.r, ds = A.chart.data.datasets, c = A.cols;
+  const full = (i, col, a) => { ds[i].data = A.ser[i===0?'now':'patch']; ds[i].borderColor = rgba(col, a); ds[i].backgroundColor = rgba(col, a); };
+  // ds: 0 now line, 1 patch line, 2 now dot, 3 patch dot
+  ds[0].data = []; ds[1].data = []; ds[2].data = []; ds[3].data = [];
+  if(A.act === 0){
+    ds[1].data = headPts(A.ser.patch, r.patch, info[0].lineEnd); ds[3].data = ds[1].data.slice(-1);
+    ds[1].borderColor = ds[3].borderColor = ds[3].backgroundColor = c.patch;
+    ds[0].data = headPts(A.ser.now, r.now, info[1].lineEnd); ds[2].data = ds[0].data.slice(-1);
+    ds[0].borderColor = ds[2].borderColor = ds[2].backgroundColor = c.now;
+  } else if(A.act === 3){
+    ds[0].data = A.ser.now; ds[1].data = A.ser.patch; ds[2].data = A.ser.now.slice(-1); ds[3].data = A.ser.patch.slice(-1);
+    ds[0].borderColor = ds[2].borderColor = ds[2].backgroundColor = c.now; ds[1].borderColor = ds[3].borderColor = ds[3].backgroundColor = c.patch;
+  }
+  const sx = A.chart.options.scales.x, sy = A.chart.options.scales.y;
+  sx.max = A.act === 2 ? A.X : E; sx.ticks.stepSize = sx.max>24?5:2; sy.display = A.act !== 2; sy.max = A.ymax;
+  const nowT = performance.now(); if(!A.playing || nowT - (A.lastChart||0) > 45){ A.chart.update('none'); A.lastChart = nowT; }
+  // header, running total and notes
+  const box = document.getElementById('aYearBox'), spent = document.getElementById('aSpent'), note = document.getElementById('aNote');
+  const L = state.roofLife, tr = A.tr;
+  if(A.act === 0){
+    box.textContent = 'Year ' + Math.floor(A.cur + 1e-9);
+    spent.innerHTML = '';
+    note.textContent = '';
+  } else if(A.act === 2){
+    box.textContent = 'How long each roof lasts'; spent.textContent = '';
+    note.textContent = A.cur < 3.6 ? '' : (tr > 0
+      ? 'Both roofs last ' + L + ' years. But the patch path buys its roof in year ' + tr + ', after ' + state.maxRepairs + ' repair' + (state.maxRepairs===1?'':'s') + ', so it wears out in year ' + (tr+L) + ', ' + tr + ' years after the other. The totals do not give it credit for that extra time.'
+      : 'With no repairs, both roofs are bought in year 0 and wear out together in year ' + L + '.');
+  } else {
+    box.textContent = 'Verdict'; spent.textContent = '';
+    const v = document.getElementById('verdict').innerText.split('\n')[0];
+    note.textContent = '';
+  }
+  drawScene();
+  document.querySelectorAll('.pills button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
+  document.getElementById('aPlay').textContent = A.playing ? 'Pause' : (A.act === 3 ? 'Replay' : 'Play');
+}
+function startAct(n){
+  A.act = n; A.cur = 0; A.shownT = -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0;
+  if(n === 3) A.playing = false;
+  buildTrack();
+}
+function animTick(ts){
+  if(!A.playing) return;
+  const dt = Math.min(0.1, (ts - A.last)/1000); A.last = ts;
+  const info = actInfo();
+  if(A.act <= 1){
+    const a = info[A.act];
+    if(A.hold > 0){ A.hold -= dt; if(A.hold < 0) A.hold = 0; }
+    else if(A.gap > 0){ A.gap -= dt; if(A.gap <= 0) startAct(A.act === 0 ? 2 : A.act + 1); }
+    else {
+      // slow-exponential time lapse: ease out of each stop, cruise fast through the middle, ease into the next stop
+      const evsP = [sceneEvents(0), sceneEvents(1)], evs = [...evsP[0], ...evsP[1]];
+      const nxt = evs.map(e => e.t).sort((x,y)=>x-y).find(t => t > A.shownT + 1e-9);
+      const target = nxt !== undefined ? nxt : a.end;
+      if(!A.seg || A.seg.t1 !== target){ const g = Math.max(0, target - A.cur); A.seg = {t0:A.cur, t1:target, el:0, dur: g <= 0 ? 0 : (0.9 + 1.0*Math.log(1 + g)) / A.speed}; }
+      const sg = A.seg; sg.el += dt;
+      const u = sg.dur <= 0 ? 1 : Math.min(1, sg.el/sg.dur), prev = A.cur;
+      A.cur = sg.t0 + (sg.t1 - sg.t0) * (u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2);
+      A.yps = (A.cur - prev) / Math.max(dt, 1e-3);
+      if(u >= 1){
+        A.cur = sg.t1; A.seg = null;
+        if(nxt !== undefined){
+          A.shownT = nxt; A.holdTotal = A.hold = 3.6 / A.speed; A.yps = 0;
+          const pe = evsP.map(l => l.find(x => x.t === nxt) || null);
+          A.callout = {t:nxt, evs:pe};
+          document.getElementById('aLive').textContent = 'Year ' + nxt + '. ' + pe.map((x, i) => x ? (i ? 'Replace now: ' : 'Repair path: ') + x.head + ' ' + x.sub : '').join(' ');
+        } else { A.gap = (A.act === 0 ? 5 : 1.0) / A.speed; A.yps = 0; }
+      }
+    }
+  } else if(A.act === 2){
+    A.cur += dt * A.speed;
+    if(A.cur >= 9) startAct(3);
+  }
+  drawAnim();
+  if(A.playing) A.raf = requestAnimationFrame(animTick);
+}
+function animStop(){ A.playing = false; cancelAnimationFrame(A.raf); }
+function animPlayFrom(n){ animStop(); startAct(n); A.playing = true; A.last = performance.now(); A.raf = requestAnimationFrame(animTick); drawAnim(); }
+function setupAnim(r, ymax, colNow, colPatch, grid, tick){
+  animStop();
+  const shg = document.getElementById('shingles');
+  if(shg && !shg.children.length){ let sd = 7, h = '';
+    for(let y = 94; y < 142; y += 8) h += '<line x1="80" y1="' + y + '" x2="320" y2="' + y + '" stroke="#000" stroke-opacity=".16" stroke-width="1"/>';
+    for(let i = 0; i < 70; i++){ sd = (sd*9301 + 49297) % 233280; const x = 88 + (sd/233280)*220; sd = (sd*9301 + 49297) % 233280; const y = 92 + Math.floor((sd/233280)*6)*8; h += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="12" height="7" fill="#000" fill-opacity="' + (0.06 + (i%4)*0.03) + '"/>'; }
+    shg.innerHTML = h; }
+  A.r = r; A.ymax = ymax; A.cols = {now:colNow, patch:colPatch, nowT:css('--replace-text')};
+  A.ser = {now:series(r.now, state), patch:series(r.patch, state)};
+  A.cross = null; { const N = Math.round(E*12); let last = -1; const d = m => cum(r.patch, m, true, state) - cum(r.now, m, true, state);
+    for(let m = 0; m <= N; m++) if(d(m) <= 0) last = m;
+    if(last >= 0 && last < N && d(N) > 0) A.cross = {t:(last + 1)/12, v:cum(r.patch, last + 1, true, state)}; }
+  A.tr = state.maxRepairs * state.yearsPer; A.X = Math.max(E, state.roofLife, A.tr + state.roofLife);
+  startAct(3);
+  const mk = () => [
+    {data:[], borderColor:colNow, backgroundColor:colNow, borderWidth:2.5, pointRadius:0, tension:0},
+    {data:[], borderColor:colPatch, backgroundColor:colPatch, borderWidth:2.5, pointRadius:0, tension:0},
+    {data:[], showLine:false, clip:false, borderColor:colNow, backgroundColor:colNow, pointRadius:6},
+    {data:[], showLine:false, clip:false, borderColor:colPatch, backgroundColor:colPatch, pointRadius:6}
+  ];
+  const stepY = ymax>60000?10000:ymax>25000?5000:2500;
+  if(!A.chart){
+    A.chart = new Chart(document.getElementById('animChart'), {type:'line', data:{datasets:mk()}, plugins:[overlay],
+      options:{responsive:true, maintainAspectRatio:false, animation:false, events:[],
+        plugins:{legend:{display:false}, tooltip:{enabled:false}},
+        scales:{
+          x:{type:'linear', min:0, max:E, ticks:{stepSize:E>24?5:2, color:tick}, grid:{display:false}, border:{color:grid}, title:{display:true, text:'Years from today', color:tick}},
+          y:{min:0, max:ymax, ticks:{color:tick, stepSize:stepY, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}, title:{display:true, text:'Total spent', color:tick}}
+        }}});
+  } else {
+    A.chart.data.datasets = mk();
+    const sx = A.chart.options.scales.x, sy = A.chart.options.scales.y;
+    sy.ticks.stepSize = stepY;
+    sx.ticks.color = sy.ticks.color = sx.title.color = sy.title.color = tick; sy.grid.color = grid; sx.border.color = grid;
+  }
+  drawAnim();
+}
+document.getElementById('aPlay').addEventListener('click', ()=>{
+  if(A.playing){ animStop(); drawAnim(); return; }
+  if(A.act === 3) startAct(0);
+  A.playing = true; A.last = performance.now(); A.raf = requestAnimationFrame(animTick); drawAnim();
+});
+document.getElementById('aRestart').addEventListener('click', ()=> animPlayFrom(0));
+document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); } else animPlayFrom(n); }));
+document.getElementById('replay').addEventListener('click', () => { const st = document.querySelector('.stage'); if(st) st.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); animPlayFrom(0); });
+document.getElementById('aScrub').addEventListener('input', e => {
+  animStop(); const x = Math.min(E, Math.max(0, Number(e.target.value)));
+  const ts = [...sceneEvents(0), ...sceneEvents(1)].map(v => v.t).filter(t => t <= x + 1e-9);
+  A.cur = x; A.shownT = ts.length && x > 1e-9 ? Math.max(...ts) : -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0; drawAnim();
+});
+document.getElementById('aSpeed').addEventListener('click', ()=>{
+  A.speed = A.speed === 1 ? 2 : A.speed === 2 ? 0.5 : 1;
+  document.getElementById('aSpeed').textContent = A.speed + 'x';
+});
+
+function syncInputs(){
+  for(const k in FMT){
+    const el = document.getElementById(k); if(!el) continue;
+    el.value = state[k];
+    document.getElementById('o_'+k).textContent = FMT[k](Number(state[k]));
+  }
+  document.querySelectorAll('.seg button').forEach(b=>{
+    b.setAttribute('aria-pressed', String(Number(b.dataset.v) === Number(state[b.dataset.k])));
+  });
+  const anyFin = state.finRoof || state.finRepair;
+  ['apr','term','down'].forEach(id=>{ document.getElementById(id).disabled = !anyFin; document.getElementById(id).style.opacity = anyFin ? 1 : .45; });
+  for(const k in FLAGS){
+    const box = document.getElementById('f_'+k); box.innerHTML = '';
+    const hit = FLAGS[k].find(f=>f.test(Number(state[k])));
+    if(hit){
+      const d = document.createElement('div'); d.className = 'flag';
+      const span = document.createElement('span'); span.textContent = typeof hit.msg==='function' ? hit.msg() : hit.msg;
+      d.append(span);
+      if(hit.fix !== undefined){
+        const fx = typeof hit.fix==='function' ? hit.fix() : hit.fix;
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Use ' + FMT[k](fx);
+        b.addEventListener('click', ()=>{ state[k] = fx; update(); });
+        d.append(b);
+      }
+      box.appendChild(d);
+    }
+  }
+}
+function update(){ syncInputs(); render(); }
+
+document.querySelectorAll('input[type=range]:not(#aScrub)').forEach(el=>{
+  el.addEventListener('input', ()=>{ state[el.id] = Number(el.value); update(); });
+});
+document.querySelectorAll('.seg button').forEach(b=>{
+  b.addEventListener('click', ()=>{ state[b.dataset.k] = Number(b.dataset.v); update(); });
+});
+document.getElementById('reset').addEventListener('click', ()=>{ Object.assign(state, DEFAULTS); update(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>setTimeout(render, 50));
+new MutationObserver(()=>setTimeout(render, 50)).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+update();
+</script>
+</body>
+</html>
