@@ -358,12 +358,20 @@ html.present .hlsub{font-size:16px}
   .chartbox{height:260px!important}
 }
 /* v3: where the difference comes from */
-.why{border-collapse:collapse;margin:10px 0 4px;width:100%;max-width:520px;font-size:15px;font-variant-numeric:tabular-nums}
+.why{border-collapse:collapse;margin:10px 0 4px;width:100%;max-width:640px;font-size:15px;font-variant-numeric:tabular-nums}
 .why caption{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:0 0 4px}
 .why th{text-align:left;font-weight:500;padding:6px 12px 6px 0;border-top:1px solid var(--line);color:var(--ink)}
 .why th span{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
 .why td{text-align:right;padding:6px 0;border-top:1px solid var(--line);white-space:nowrap;color:var(--ink);vertical-align:top}
 .why tr.tot th,.why tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.why .wb{display:block;height:8px;border-radius:2px;background:var(--patch);min-width:2px;margin:5px 0 2px}
+.why .wb.neg{background:var(--replace)}
+.why tr.nc td{white-space:normal;text-align:left;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.why tr.nc td span{margin-right:8px}
+.why .ncb{font:inherit;font-size:13.5px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);cursor:pointer;white-space:nowrap}
+.why .ncb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.why tr.nc{display:none}}
+.row.flash{animation:rowflash 1.6s ease-out}@keyframes rowflash{0%,40%{background:var(--warn-bg);box-shadow:0 0 0 6px var(--warn-bg)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 /* v4: summary heading repeats the verdict on screen; print keeps it */
 @media screen{.sumhead{display:none}}
 </style>
@@ -959,12 +967,17 @@ function whyRows(){
   const rows = parts.map((x, i) => { const v = i === parts.length - 1 ? tot - acc : Math.round(x[1]); acc += v; return [x[0], v, x[2]]; });
   const sg = v => (v < 0 ? '−' : '+') + money(Math.abs(v));
   const head = tot >= 0 ? 'Extra cost of the repair path' : 'Extra cost of replacing now';
-  const h = rows.map(x => '<tr><th scope="row">' + x[0] + '<span>' + x[2] + '</span></th><td>' + sg(tot >= 0 ? x[1] : -x[1]) + '</td></tr>').join('') +
-    '<tr class="tot"><th scope="row">' + head + '</th><td>' + money(Math.abs(tot)) + '</td></tr>';
+  // bars share one scale (the largest part), so the parts can be compared by length
+  const mx = Math.max(1, ...rows.map(x => Math.abs(x[1])));
+  const bar = v => { const sv = tot >= 0 ? v : -v; return '<i class="wb' + (sv < 0 ? ' neg' : '') + '" aria-hidden="true" style="width:' + (Math.abs(v) / mx * 100).toFixed(1) + '%"></i>'; };
+  const nc = state.deck > 0 ? '' : '<tr class="nc"><td colspan="2"><span>Not counted: wood decking that can keep rotting under a patched roof.</span> <button type="button" class="ncb" data-deck="1">Add an estimate</button></td></tr>';
+  const h = rows.map(x => '<tr><th scope="row">' + x[0] + '<span>' + x[2] + '</span>' + bar(x[1]) + '</th><td>' + sg(tot >= 0 ? x[1] : -x[1]) + '</td></tr>').join('') +
+    '<tr class="tot"><th scope="row">' + head + '</th><td>' + money(Math.abs(tot)) + '</td></tr>' + nc;
   const tb = $w.tBodies[0]; if(tb.dataset.v !== h){ tb.dataset.v = h; tb.innerHTML = h; }
 }
 function verdictSub(){
-  return 'Repair path ' + money(A.r.totPatch) + ', replace now ' + money(A.r.totNow) + '. No credit is given for the repair path\'s newer roof.';
+  const mo = Math.round(Math.abs(A.r.diff) / (A.r.E * 12)), more = A.r.diff >= 0 ? 'repair path' : 'replace-now path';
+  return 'Repair path ' + money(A.r.totPatch) + ', replace now ' + money(A.r.totNow) + (mo >= 1 ? ': about ' + money(mo) + ' a month more on the ' + more + ' over ' + A.r.E + ' years' : '') + '. No credit is given for the repair path\'s newer roof.';
 }
 function drawScene(){
   const $ = id => document.getElementById(id), act = A.act, on = act === 0;
@@ -1286,6 +1299,13 @@ function showWin(n){
 const goWin = n => { if('#' + n !== location.hash) location.hash = '#' + n; else showWin(n); };
 document.getElementById('quickPlay').addEventListener('click', () => { Object.assign(state, DEFAULTS); update(); goWin(3); });
 document.getElementById('aAdjust').addEventListener('click', () => goWin(2));
+// "Add an estimate" for decking rot: opens the Repairs group and puts the user on the (still zero) slider
+document.getElementById('aWhy').addEventListener('click', e => {
+  if(!e.target.closest('[data-deck]')) return;
+  goWin(2);
+  setTimeout(() => { const d = document.getElementById('deck'), g = d.closest('details'); if(g) g.open = true;
+    d.closest('.row').scrollIntoView({block:'center'}); d.focus({preventScroll:true}); d.closest('.row').classList.add('flash'); setTimeout(() => d.closest('.row').classList.remove('flash'), 1600); }, 60);
+});
 document.getElementById('recap').addEventListener('click', () => goWin(2));
 document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => goWin(Number(b.dataset.go))));
 document.getElementById('wBack').addEventListener('click', () => goWin(Math.max(1, WIN.cur - 1)));
