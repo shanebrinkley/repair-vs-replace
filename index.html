@@ -306,6 +306,33 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
 }
 html.phone .anim .bar .pills{margin:0}
 html.phone .thermo{top:8px}
+/* ---- variation 1: optional decking estimate + take-home summary ---- */
+.tagest{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.row.est .note{font-size:12.5px;margin:6px 0 0;color:var(--muted)}
+.sumcard{margin:14px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.sumcard[hidden]{display:none}
+.sumcard h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.sumhead{font-size:20px;font-weight:600;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.sc{background:var(--surface);border-radius:8px;padding:10px 12px;border-left:5px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.sc.p{border-left-color:var(--patch)}.sc.r{border-left-color:var(--replace)}
+.sc .k{font-size:13px;color:var(--muted)}
+.sc b{font-size:22px;line-height:1.2}
+.sc .m{font-size:13px;color:var(--ink)}
+.sumline{margin:0 0 8px;font-size:15px}
+.sumassume{margin:0 0 12px;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.sumassume li{margin:2px 0}
+.sumbtns{display:flex;flex-wrap:wrap;gap:8px}
+.sumbtns .nb{flex:1 1 200px;min-height:48px}
+.sumfine{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media (max-width:520px){.sumgrid{grid-template-columns:1fr}.sumhead{font-size:18px}}
+@media print{
+  body{background:#fff;color:#000}
+  .steps,.wnav,#phase1,#phase2,#animCard .bar,#animCard .stage,#recap,.sumbtns,.numbers>summary,.proto{display:none!important}
+  #animCard{display:block!important;border:0;padding:0}
+  .sumcard{display:block!important;background:#fff;border:1px solid #999}
+  .chartbox{height:260px!important}
+}
 </style>
 </head>
 <body>
@@ -348,6 +375,7 @@ html.phone .thermo{top:8px}
           <div class="row"><label for="maxRepairs">Repairs before replacing <output id="o_maxRepairs"></output></label><input type="range" id="maxRepairs" min="0" max="6" step="1"><div class="fl" id="f_maxRepairs"></div></div>
           <div class="row"><label for="damage">Water damage if a repair fails <output id="o_damage"></output></label><input type="range" id="damage" min="0" max="10000" step="250"><div class="fl" id="f_damage"></div></div>
           <div class="row"><label for="failChance">Chance a repair fails <output id="o_failChance"></output></label><input type="range" id="failChance" min="0" max="100" step="5"><div class="fl" id="f_failChance"></div></div>
+          <div class="row est"><label for="deck"><span>Hidden decking rot, per year of patching<span class="tagest">estimate</span></span> <output id="o_deck"></output></label><input type="range" id="deck" min="0" max="1500" step="50"><p class="note">Optional, off by default. A patch stops the leak you can see, but water that already got under the shingles can keep rotting the wood deck underneath. When the roof is finally replaced, rotted boards get replaced too. Ask your roofer for a number that fits your roof.</p></div>
         </details>
         <details class="grp" open>
           <summary><span class="gt">Paying</span><span class="gs" id="s_pay"></span></summary>
@@ -434,6 +462,18 @@ html.phone .thermo{top:8px}
             <g id="chip2" opacity="0"><rect x="-72" y="-13" width="144" height="24" rx="12" fill="#c2410c"/><text id="chip2t" text-anchor="middle" y="4" font-size="12" font-weight="700" fill="#fff"></text></g>
           </svg>
         </div>
+      <section class="sumcard" id="sumCard" aria-labelledby="sumH" hidden>
+        <h3 id="sumH">Your summary</h3>
+        <p class="sumhead" id="sumHead"></p>
+        <div class="sumgrid">
+          <div class="sc p"><span class="k">Repair, then replace</span><b id="sumPatch"></b><span class="m" id="sumPatchM"></span></div>
+          <div class="sc r"><span class="k">Replace now</span><b id="sumNow"></b><span class="m" id="sumNowM"></span></div>
+        </div>
+        <p class="sumline" id="sumLine"></p>
+        <ul class="sumassume" id="sumAssume"></ul>
+        <div class="sumbtns"><button type="button" class="nb" id="sumPrint">Print or save as PDF</button><button type="button" class="nb" id="sumCopy">Copy a link to these numbers</button></div>
+        <p class="sumfine">These are estimates from the numbers entered, not a quote.</p>
+      </section>
       <details class="numbers" id="numbers">
         <summary>See the numbers</summary>
         <p class="spent" id="aSpent"></p>
@@ -457,7 +497,7 @@ html.phone .thermo{top:8px}
 <script src="vendor/three.min.js"></script>
 <script>
 let H = 20, E = 20, STORY = {now:[], patch:[]};
-const DEFAULTS = {replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, finRoof:1, finRepair:0, apr:8, term:10, down:0};
+const DEFAULTS = {replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, deck:0, finRoof:1, finRepair:0, apr:8, term:10, down:0};
 const state = Object.assign({}, DEFAULTS);
 
 function pmt(P, aprPct, years){
@@ -483,6 +523,8 @@ function buildPaths(s){
     patch.push({t, amount:dmg, fin:false, label:'Water damage, repair '+(i+1)+' fails'});
   }
   const tr = s.maxRepairs*s.yearsPer;
+  // optional, default 0: hidden decking rot that builds up while the roof is patched (an estimate)
+  if(s.deck > 0 && tr > 0) patch.push({t:tr, amount:s.deck*tr, fin:false, kind:'deck', label:'Rotted decking replaced (estimate)'});
   patch.push(...roofsFrom(s, tr, !!s.finRoof));
   return {now, patch};
 }
@@ -538,7 +580,7 @@ const FLAGS = {
 };
 const FMT = {
   replaceCost:money, roofLife:v=>v+' years', growth:v=>v+'%', repair1:money, repairInc:v=>'+'+money(v),
-  yearsPer:v=>v+(v==1?' year':' years'), maxRepairs:v=>v, damage:money, failChance:v=>v+'%', apr:v=>v+'%', term:v=>v+' years', down:v=>v+'%', roofAge:v=>v+(v==1?' year':' years'), horizon:v=>v+' years'
+  yearsPer:v=>v+(v==1?' year':' years'), maxRepairs:v=>v, damage:money, failChance:v=>v+'%', deck:v=>v>0?money(v)+'/yr':'Off', apr:v=>v+'%', term:v=>v+' years', down:v=>v+'%', roofAge:v=>v+(v==1?' year':' years'), horizon:v=>v+' years'
 };
 
 function payNote(p, s){
@@ -576,7 +618,7 @@ function stories(s, r){
     const tr = s.maxRepairs*s.yearsPer;
     if(true){
       const first = roofP[0];
-      pt.push(li(tr, 'Repair ' + s.maxRepairs + ' ' + (s.failChance===100 ? 'fails' : 'may fail') + dmgTxt(s.maxRepairs) + '. The roof needs replacing, and a new one now costs ' + bold(first.amount) + ' (prices rose ' + s.growth + '% a year)' + (s.finRoof ? ', ' + payNote(first, s) : '') + '.'));
+      pt.push(li(tr, 'Repair ' + s.maxRepairs + ' ' + (s.failChance===100 ? 'fails' : 'may fail') + dmgTxt(s.maxRepairs) + '. The roof needs replacing, and a new one now costs ' + bold(first.amount) + ' (prices rose ' + s.growth + '% a year)' + (s.finRoof ? ', ' + payNote(first, s) : '') + '.' + (s.deck > 0 ? ' Rotted decking adds about ' + bold(s.deck*tr) + ' (estimate).' : '')));
       roofP.slice(1).forEach(p=>pt.push(li(p.t, 'That roof wears out and you replace it for ' + bold(p.amount) + '.')));
     } else {
       pt.push(li(H, 'The last repair is still holding at the end of the timeline.'));
@@ -607,6 +649,7 @@ function render(){
   document.getElementById('chartNote').textContent = 'Each path buys one replacement roof. The comparison ends at the last payment on either path (year ' + E + '). No credit is given for roof life left.';
 
   stories(state, r);
+  fillSummary(r);
   const tb = document.getElementById('sched'); tb.innerHTML = '';
   const rows = r.patch.slice().sort((a,b)=>a.t-b.t);
   if(!rows.length){ tb.innerHTML = '<tr><td colspan="3">No purchases in this window.</td></tr>'; }
@@ -767,7 +810,7 @@ function sceneEvents(act){
         if(i === 0) out.push({t, kind:'repair', fail:false, amt:cost, head:'Patch it today.', sub:''});
         else out.push({t, kind:'repair', fail:true, amt:cost, dmg:dmgE, head:'Repair ' + i + ' wears out.', sub:(dmgN ? dmgN + ' ' : '') + 'Patched again.'});
       }
-      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. New roof.', sub:(dmgN ? dmgN + ' ' : '') + (s.finRoof ? 'Financed: ' + money(pmt(roofP.amount*(1 - s.down/100), s.apr, s.term)) + '/mo.' : 'Paid in cash.')});
+      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. New roof.', sub:(dmgN ? dmgN + ' ' : '') + (s.finRoof ? 'Financed: ' + money(pmt(roofP.amount*(1 - s.down/100), s.apr, s.term)) + '/mo.' : 'Paid in cash.') + (s.deck > 0 ? ' Plus ' + money(s.deck*tr) + ' rotted decking (estimate).' : '')});
     }
     if(s.finRoof && end > tr) out.push({t:end, kind:'paid', fail:false, head:'Paid off.', sub:'Nothing more to pay.'});
   }
@@ -1026,6 +1069,7 @@ function drawAnim(){
   document.querySelectorAll('.pills button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
   document.getElementById('aPlay').textContent = A.playing ? 'Pause' : (A.act === 3 ? 'Replay' : 'Play');
   const adj = document.getElementById('aAdjust'); if(adj) adj.hidden = !(A.act === 3 && !A.playing);
+  const sc = document.getElementById('sumCard'); if(sc) sc.hidden = !(A.act === 3 && !A.playing);
 }
 function startAct(n){
   A.act = n; A.cur = 0; A.shownT = -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0;
@@ -1158,11 +1202,56 @@ function syncInputs(){
 function sumUp(){
   const s = state, $ = id => document.getElementById(id);
   $('s_life').textContent = s.roofLife + ' years';
-  $('s_rep').textContent = s.maxRepairs + ' × ' + money(s.repair1) + '+, ' + s.failChance + '% fail';
+  $('s_rep').textContent = s.maxRepairs + ' × ' + money(s.repair1) + '+, ' + s.failChance + '% fail' + (s.deck > 0 ? ', decking est.' : '');
   $('s_pay').textContent = 'Roof ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash') + ', repairs ' + (s.finRepair ? 'financed' : 'cash');
-  $('recapT').textContent = money(s.replaceCost) + ' roof · ' + s.growth + '%/yr · ' + s.maxRepairs + ' repair' + (s.maxRepairs === 1 ? '' : 's') + ' · ' + s.failChance + '% fail · ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash');
+  $('recapT').textContent = money(s.replaceCost) + ' roof · ' + s.growth + '%/yr · ' + s.maxRepairs + ' repair' + (s.maxRepairs === 1 ? '' : 's') + ' · ' + s.failChance + '% fail · ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash') + (s.deck > 0 ? ' · decking est.' : '');
 }
 function update(){ syncInputs(); sumUp(); render(); }
+/* ---- take-home summary: plain totals, a per-month view, the assumptions, print and share ---- */
+function fillSummary(r){
+  const s = state, $ = id => document.getElementById(id), mo = E*12, d = Math.round(r.totPatch - r.totNow);
+  const perMo = v => 'about ' + money(v/mo) + ' a month, averaged over ' + E + ' years';
+  $('sumHead').textContent = Math.abs(d) < 1 ? 'Both paths cost about the same through year ' + E + '.' : (d > 0 ? 'Replacing now costs ' + money(d) + ' less' : 'Patching first costs ' + money(-d) + ' less') + ' through year ' + E + '.';
+  $('sumPatch').textContent = money(r.totPatch); $('sumNow').textContent = money(r.totNow);
+  $('sumPatchM').textContent = perMo(r.totPatch); $('sumNowM').textContent = perMo(r.totNow);
+  const nowRoof = r.now[0];
+  const pay = s.finRoof ? 'A new roof today, financed at ' + s.apr + '% for ' + s.term + ' years' + (s.down > 0 ? ' with ' + s.down + '% down' : '') + ', is about ' + money(pmt(nowRoof.amount*(1 - s.down/100), s.apr, s.term)) + ' a month.' : 'A new roof today, paid in cash, is ' + money(nowRoof.amount) + '.';
+  $('sumLine').textContent = (Math.abs(d) >= 1 ? 'The difference works out to about ' + money(Math.abs(d)/mo) + ' a month. ' : '') + pay;
+  const tr = s.maxRepairs*s.yearsPer, rp = r.patch.find(p => p.kind === 'roof');
+  const items = [
+    'New roof today: ' + money(s.replaceCost) + '. Prices rise ' + s.growth + '% a year.',
+    'Current roof is ' + s.roofAge + ' years old. A new roof lasts about ' + s.roofLife + ' years.',
+    s.maxRepairs ? s.maxRepairs + ' repair' + (s.maxRepairs === 1 ? '' : 's') + ', starting at ' + money(s.repair1) + ', each holding about ' + s.yearsPer + ' year' + (s.yearsPer === 1 ? '' : 's') + '. Then a new roof in year ' + tr + ' at ' + money(rp.amount) + '.' : 'No repairs; both paths replace right away.',
+    s.failChance > 0 && s.damage > 0 ? s.failChance + '% chance each repair fails, with ' + money(s.damage) + ' in water damage if it does.' : 'No water damage counted.',
+    'Roof ' + (s.finRoof ? 'financed at ' + s.apr + '% for ' + s.term + ' years' : 'paid in cash') + '; repairs ' + (s.finRepair ? 'financed' : 'paid in cash') + '.'
+  ];
+  if(s.deck > 0) items.push('Decking rot estimate: ' + money(s.deck) + ' a year while patching, ' + money(s.deck*tr) + ' in all.');
+  items.push('No credit is given for roof life left at the end.');
+  $('sumAssume').innerHTML = items.map(t => '<li>' + t + '</li>').join('');
+}
+function shareURL(){
+  const q = new URLSearchParams();
+  for(const k in DEFAULTS) if(Number(state[k]) !== DEFAULTS[k]) q.set(k, state[k]);
+  const qs = q.toString();
+  return location.origin + location.pathname + (qs ? '?' + qs : '') + '#3';
+}
+(function readURL(){
+  try{
+    const q = new URLSearchParams(location.search);
+    for(const k in DEFAULTS){ if(!q.has(k)) continue; const v = Number(q.get(k)); if(!isFinite(v)) continue;
+      const el = document.getElementById(k); let x = v;
+      if(el && el.type === 'range') x = Math.min(Number(el.max), Math.max(Number(el.min), v));
+      else if(k === 'finRoof' || k === 'finRepair') x = v ? 1 : 0;
+      state[k] = x; }
+  }catch(e){}
+})();
+document.getElementById('sumPrint').addEventListener('click', () => { const nb = document.getElementById('numbers'), was = nb.open; nb.open = true; setTimeout(() => { window.print(); nb.open = was; }, 60); });
+document.getElementById('sumCopy').addEventListener('click', async () => {
+  const b = document.getElementById('sumCopy'), url = shareURL(), lbl = 'Copy a link to these numbers';
+  let ok = false; try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
+  if(!ok){ try{ const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); }catch(e){} }
+  b.textContent = ok ? 'Link copied' : 'Copy failed. Use the address bar.'; setTimeout(() => { b.textContent = lbl; }, 2200);
+});
 if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => { d.open = false; d.setAttribute('name', 'asm'); });
 /* ---- three windows: one visible at a time, URL hash #1/#2/#3 drives it ---- */
 if(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700) document.documentElement.classList.add('phone');
