@@ -2,7 +2,7 @@
 
 A free, neutral calculator that compares the cost over time of patching a roof (then replacing it later) against replacing it now. Roofing first; built so other trades can be added.
 
-Single static page: `index.html`. No build step.
+Static page: `index.html` (drawing and UI) plus `model.js` (the cost model: pure functions, no DOM, with a built-in check that the default answer is $16,903). No build step.
 
 ## Run locally
 
