@@ -153,30 +153,93 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 #animCard button.ptag[aria-expanded=true]{max-width:150px;background:rgba(29,35,48,.95)}
 .ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
 .ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
+/* ---- three windows ---- */
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.nb.big{font-size:16px;padding:12px 20px;flex:none;margin-left:0;max-width:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.qn{font-size:13px;color:var(--muted);flex:1;min-width:220px}
+.recap{font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.recap .rc{margin-left:auto;font-weight:500;color:var(--accent);white-space:nowrap}
+.recap:focus-visible,.adjust:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nb.adjust{display:block;margin:6px 0 10px;max-width:none;flex:none}
+.nb.adjust[hidden]{display:none}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;position:relative}
+.steps button{font:inherit;display:flex;align-items:center;gap:8px;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;line-height:1.15;text-align:left}
+.steps button .ph{background:var(--line);color:var(--ink);margin:0;flex:none;transition:background .18s,color .18s}
+.steps button[aria-current=step]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.steps button[aria-current=step] .ph{background:var(--accent);color:#fff}
+.steps button.done .ph{background:var(--ink);color:var(--surface)}
+.steps button:focus-visible,.nb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wins{display:block}
+.win[hidden]{display:none}
+.win.enter{animation:winIn .2s ease-out}
+.win.enter.back{animation-name:winInBack}
+@keyframes winIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes winInBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.win.enter{animation:none}}
+.chartbox.pc{height:220px}
+.wnav{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:12px;box-shadow:0 -8px 12px -10px rgba(0,0,0,.25)}
+.wnav .strip{margin:0 0 8px}
+.wnav[data-w="3"] .strip{display:none}
+.wnav[data-w="3"]{position:static;box-shadow:none;padding-top:0}
+.navrow{display:flex;gap:8px;justify-content:space-between}
+.nb{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
+.nb.primary{background:var(--accent);border-color:var(--accent);color:#fff;flex:1;max-width:340px;margin-left:auto}
+.nb[hidden]{display:inline-block;visibility:hidden}
+@media (max-width:640px){
+  .wrap{padding:10px 12px 0}
+  h1{font-size:20px;margin:0 0 4px}
+  .proto{font-size:11.5px;padding:2px 8px;margin-bottom:8px}
+  .steps button{flex-direction:column;gap:3px;font-size:12px;padding:6px 4px;text-align:center}
+  .card{padding:12px}
+  .note.lead{font-size:12.5px;margin:0 0 10px}
+  .row{margin:0 0 10px}
+  .chartbox.pc{height:128px}
+  .quick{margin-bottom:10px;gap:6px}.nb.big{width:100%}.qn{font-size:12px;min-width:0}
+  .recap{font-size:12.5px;padding:6px 10px;margin-bottom:8px}
+  #priceNote{font-size:12.5px}
+  .grp>summary{padding:8px 0}
+  #animCard .note.lead{display:none}
+  .pills{margin-bottom:6px}.anim .bar{margin-bottom:6px}
+  .stage{padding:10px 10px 8px}
+  .hl{font-size:24px;min-height:0}
+  .hlsub{font-size:13px;min-height:2.6em;margin:4px 0 6px}
+  .stage3d{height:178px}
+  .yearrow{display:none!important}
+  .ptitle{height:32px;font-size:12px}
+  .pcap{min-height:64px;font-size:12px;padding:6px 8px}
+  .gapline{font-size:13px;margin-bottom:6px}
+  .strip{padding:8px 12px}.strip .verdict{font-size:16px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Patch or Replace Calculator</h1>
-  <p class="sub">See which costs less: replacing your roof now, or patching it and replacing later. Each path buys one replacement roof, and the comparison runs until every loan is paid off. Change any assumption and the result updates.</p>
   <div class="proto">Prototype. All numbers are example values, not real pricing.</div>
+  <nav class="steps" aria-label="Steps">
+    <button type="button" data-go="1"><span class="ph">1</span><span class="sl">Your roof</span></button>
+    <button type="button" data-go="2"><span class="ph">2</span><span class="sl">Your assumptions</span></button>
+    <button type="button" data-go="3"><span class="ph">3</span><span class="sl">Watch it play out</span></button>
+  </nav>
 
-  <div class="stack">
-    <section class="card" id="phase1">
-      <h2 class="step"><span class="ph">1</span>Your roof</h2>
-      <p class="note lead">Three numbers matter most: what a new roof costs today, how fast that price rises, and how old your roof is. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</p>
+  <div class="wins">
+    <section class="card win" id="phase1" data-win="1" aria-labelledby="h1w">
+      <h2 class="step wh" id="h1w" tabindex="-1">Your roof</h2>
+      <p class="note lead">See which costs less: replacing your roof now, or patching it and replacing later.</p>
+      <div class="quick"><button type="button" class="nb primary big" id="quickPlay">▶ Play with example numbers</button><span class="qn">Or set your own below. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</span></div>
       <div class="groups three">
         <div class="row"><label for="replaceCost">Cost to replace today <output id="o_replaceCost"></output></label><input type="range" id="replaceCost" min="5000" max="60000" step="500"><div class="fl" id="f_replaceCost"></div></div>
         <div class="row"><label for="growth">Yearly roofing price increase <output id="o_growth"></output></label><input type="range" id="growth" min="0" max="12" step="0.25"><div class="fl" id="f_growth"></div></div>
         <div class="row"><label for="roofAge">Age of your current roof <output id="o_roofAge"></output></label><input type="range" id="roofAge" min="0" max="40" step="1"><div class="fl" id="f_roofAge"></div></div>
       </div>
       <p class="note" id="priceNote" style="margin:4px 0 8px;color:var(--ink);font-weight:500"></p>
-      <div class="chartbox" style="height:220px"><canvas id="priceChart" role="img" aria-label="Dot chart of the price of a new roof in each year, rising at the chosen annual increase."></canvas></div>
+      <div class="chartbox pc"><canvas id="priceChart" role="img" aria-label="Dot chart of the price of a new roof in each year, rising at the chosen annual increase."></canvas></div>
     </section>
 
-    <section class="card inputs" id="phase2">
-      <h2 class="step"><span class="ph">2</span>Your assumptions</h2>
-      <p class="note lead">How long a roof lasts, what repairs cost and how you pay. Open a group to change it; the result below updates as you go.</p>
+    <section class="card inputs win" id="phase2" data-win="2" aria-labelledby="h2w" hidden>
+      <h2 class="step wh" id="h2w" tabindex="-1">Your assumptions</h2>
+      <p class="note lead">How long a roof lasts, what repairs cost and how you pay. Open a group to change it; the savings below update as you go.</p>
       <div class="groups agrp">
         <details class="grp" open>
           <summary><span class="gt">Roof life</span><span class="gs" id="s_life"></span></summary>
@@ -200,13 +263,13 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
           <div class="row"><label for="down">Cash down on financed purchases <output id="o_down"></output></label><input type="range" id="down" min="0" max="50" step="5"></div>
         </details>
       </div>
-      <div class="strip" aria-live="polite"><p class="verdict" id="verdict"></p></div>
-      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button><button type="button" class="reset replay" id="replay">Watch it play out ▶</button></div>
+      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button></div>
     </section>
 
-    <section class="card anim" id="animCard">
-      <h2 class="step"><span class="ph">3</span>Watch it play out</h2>
-      <p class="note lead">Press Play. The years fast-forward and pause at every repair and replacement so you can see what happens and what it costs. Tap a roof price tag to see where it comes from.</p>
+    <section class="card anim win" id="animCard" data-win="3" aria-labelledby="h3w" hidden>
+      <h2 class="step wh" id="h3w" tabindex="-1">Watch it play out</h2>
+      <p class="note lead">The years fast-forward and pause at every repair and replacement. Tap a roof price tag to see where it comes from.</p>
+      <button type="button" class="recap" id="recap" aria-label="Change these numbers"><span id="recapT"></span><span class="rc">Change ›</span></button>
       <div class="pills" role="group" aria-label="Views">
         <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
       </div>
@@ -219,6 +282,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
         <div class="stage">
           <div class="hl" id="aHead"></div>
           <div class="hlsub" id="aSub"></div>
+          <button type="button" class="nb primary adjust" id="aAdjust" hidden>Adjust the numbers to match your roof →</button>
           <div class="yearrow">
             <div class="bigyear">Year <b id="aYr">0</b></div>
             <div class="ff" id="aFF" aria-hidden="true">&#9654;&#9654;</div>
@@ -287,6 +351,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
       </details>
       <div class="sr" id="aLive" aria-live="polite"></div>
     </section>
+  </div>
+  <div class="wnav">
+    <div class="strip" id="stripBox" aria-live="polite"><p class="verdict" id="verdict"></p></div>
+    <div class="navrow"><button type="button" class="nb" id="wBack">← Back</button><button type="button" class="nb primary" id="wNext">Next</button></div>
   </div>
 </div>
 
@@ -848,6 +916,7 @@ function drawAnim(){
   drawScene();
   document.querySelectorAll('.pills button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
   document.getElementById('aPlay').textContent = A.playing ? 'Pause' : (A.act === 3 ? 'Replay' : 'Play');
+  const adj = document.getElementById('aAdjust'); if(adj) adj.hidden = !(A.act === 3 && !A.playing);
 }
 function startAct(n){
   A.act = n; A.cur = 0; A.shownT = -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0;
@@ -935,11 +1004,10 @@ document.getElementById('aPlay').addEventListener('click', ()=>{
 });
 document.getElementById('aRestart').addEventListener('click', ()=> animPlayFrom(0));
 [0,1].forEach(p => document.getElementById('ptag' + p).addEventListener('click', e => {
-  if(e.target.closest('[data-chg]')){ const p1 = document.getElementById('phase1'); p1.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); document.getElementById('replaceCost').focus({preventScroll:true}); return; }
+  if(e.target.closest('[data-chg]')){ location.hash = '#1'; setTimeout(() => document.getElementById('replaceCost').focus({preventScroll:true}), 260); return; }
   A.tagOpen[p] = !A.tagOpen[p]; drawScene();
 }));
 document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); return; } if(n === 2){ const nb = document.getElementById('numbers'); nb.open = true; nb.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); } animPlayFrom(n); }));
-document.getElementById('replay').addEventListener('click', () => { const st = document.querySelector('.stage'); if(st) st.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); animPlayFrom(0); });
 document.getElementById('aScrub').addEventListener('input', e => {
   animStop(); const x = Math.min(E, Math.max(0, Number(e.target.value)));
   const ts = [...sceneEvents(0), ...sceneEvents(1)].map(v => v.t).filter(t => t <= x + 1e-9);
@@ -983,9 +1051,38 @@ function sumUp(){
   $('s_life').textContent = s.roofLife + ' years';
   $('s_rep').textContent = s.maxRepairs + ' × ' + money(s.repair1) + '+, ' + s.failChance + '% fail';
   $('s_pay').textContent = 'Roof ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash') + ', repairs ' + (s.finRepair ? 'financed' : 'cash');
+  $('recapT').textContent = money(s.replaceCost) + ' roof · ' + s.growth + '%/yr · ' + s.maxRepairs + ' repair' + (s.maxRepairs === 1 ? '' : 's') + ' · ' + s.failChance + '% fail · ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash');
 }
 function update(){ syncInputs(); sumUp(); render(); }
-if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => d.open = false);
+if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => { d.open = false; d.setAttribute('name', 'asm'); });
+/* ---- three windows: one visible at a time, URL hash #1/#2/#3 drives it ---- */
+const WIN = {cur:0};
+const NEXT_LBL = ['', 'Next: Your assumptions →', 'Next: Watch it play out ▶', ''];
+function winFromHash(){ const n = parseInt((location.hash || '').replace('#', ''), 10); return n >= 1 && n <= 3 ? n : 1; }
+function showWin(n){
+  const prev = WIN.cur; if(n === prev) return; WIN.cur = n;
+  document.querySelectorAll('.win').forEach(w => {
+    const on = Number(w.dataset.win) === n; w.hidden = !on; w.classList.remove('enter', 'back');
+    if(on && prev && !reduceMotion){ void w.offsetWidth; w.classList.add('enter'); if(n < prev) w.classList.add('back'); }
+  });
+  document.querySelectorAll('.steps button').forEach(b => { const k = Number(b.dataset.go); if(k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', k < n); });
+  const nav = document.querySelector('.wnav'); nav.dataset.w = n;
+  document.getElementById('wBack').hidden = n === 1;
+  const nx = document.getElementById('wNext'); nx.hidden = n === 3; nx.textContent = NEXT_LBL[n];
+  if(prev) window.scrollTo({top:0, behavior:'auto'});
+  if(n === 3){ if(reduceMotion){ animStop(); startAct(3); drawAnim(); } else animPlayFrom(0); }
+  else if(prev === 3){ animStop(); startAct(3); drawAnim(); }
+  if(prev) document.getElementById('h' + n + 'w').focus({preventScroll:true});
+}
+const goWin = n => { if('#' + n !== location.hash) location.hash = '#' + n; else showWin(n); };
+document.getElementById('quickPlay').addEventListener('click', () => { Object.assign(state, DEFAULTS); update(); goWin(3); });
+document.getElementById('aAdjust').addEventListener('click', () => goWin(2));
+document.getElementById('recap').addEventListener('click', () => goWin(2));
+document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => goWin(Number(b.dataset.go))));
+document.getElementById('wBack').addEventListener('click', () => goWin(Math.max(1, WIN.cur - 1)));
+document.getElementById('wNext').addEventListener('click', () => goWin(Math.min(3, WIN.cur + 1)));
+window.addEventListener('hashchange', () => showWin(winFromHash()));
+document.querySelectorAll('.win').forEach(w => w.addEventListener('animationend', () => w.classList.remove('enter', 'back')));
 
 document.querySelectorAll('input[type=range]:not(#aScrub)').forEach(el=>{
   el.addEventListener('input', ()=>{ state[el.id] = Number(el.value); update(); });
@@ -997,6 +1094,7 @@ document.getElementById('reset').addEventListener('click', ()=>{ Object.assign(s
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>setTimeout(render, 50));
 new MutationObserver(()=>setTimeout(render, 50)).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 update();
+showWin(winFromHash());
 </script>
 </body>
 </html>
