@@ -150,9 +150,65 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .subh{font-size:15px;font-weight:600;margin:22px 0 4px}
 #animCard button.ptag{font:inherit;font-size:10px;line-height:1.2;border:0;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500;cursor:pointer;text-align:left;transition:max-width .15s}
 #animCard button#ptag0{text-align:right}
+#animCard button.ptag{max-width:150px}
 #animCard button.ptag[aria-expanded=true]{max-width:150px;background:rgba(29,35,48,.95)}
 .ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
 .ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
+/* ---- phones: the two paths stack (repair on top, replace below); desktop keeps them side by side ---- */
+.wrap{overflow-x:clip}
+.duo,.pane,.stage3d{max-width:100%}
+@media (max-width:699px){
+.duo{grid-template-columns:minmax(0,1fr);gap:6px}
+.ptitle{height:26px;font-size:12px;padding:4px 8px}
+.stage3d{height:128px}
+.thermo{top:8px;bottom:8px;left:8px;width:12px}
+.tmark{left:4px;width:20px}
+#hudSpent0,#hudSpent1{top:8px;left:26px;right:auto;text-align:left}
+#animCard button#ptag0,#animCard button#ptag1{left:auto;right:8px;top:6px;text-align:right;max-width:150px}
+.pcap{min-height:0;padding:5px 8px;font-size:12px}
+.pcap b{display:inline;margin:0 4px 0 0}
+.steps button{flex-direction:row;gap:6px;min-height:40px;padding:6px 4px}
+.steps button:not([aria-current]) .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.recap{font-size:12px;padding:6px 10px;margin-bottom:6px}
+.recap .rc{font-size:0}
+.recap .rc::after{content:"›";font-size:20px;line-height:1}
+.pills{margin-bottom:6px}
+.pills button{font-size:12px;padding:4px 10px}
+.anim .bar{gap:6px 8px;margin-bottom:6px}
+.anim .bar button{padding:6px 12px}
+.anim .yr{display:none}
+.hlsub{min-height:0}
+.gapline{font-size:12.5px;margin-bottom:4px}
+}
+html.phone .duo{grid-template-columns:minmax(0,1fr);gap:6px}
+html.phone .ptitle{height:26px;font-size:12px;padding:4px 8px}
+html.phone .stage3d{height:128px}
+html.phone .thermo{top:8px;bottom:8px;left:8px;width:12px}
+html.phone .tmark{left:4px;width:20px}
+html.phone #hudSpent0,html.phone #hudSpent1{top:8px;left:26px;right:auto;text-align:left}
+html.phone #animCard button#ptag0,html.phone #animCard button#ptag1{left:auto;right:8px;top:6px;text-align:right;max-width:150px}
+html.phone .pcap{min-height:0;padding:5px 8px;font-size:12px}
+html.phone .pcap b{display:inline;margin:0 4px 0 0}
+html.phone .steps button{flex-direction:row;gap:6px;min-height:40px;padding:6px 4px}
+html.phone .steps button:not([aria-current]) .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.phone .recap{font-size:12px;padding:6px 10px;margin-bottom:6px}
+html.phone .recap .rc{font-size:0}
+html.phone .recap .rc::after{content:"›";font-size:20px;line-height:1}
+html.phone .pills{margin-bottom:6px}
+html.phone .pills button{font-size:12px;padding:4px 10px}
+html.phone .anim .bar{gap:6px 8px;margin-bottom:6px}
+html.phone .anim .bar button{padding:6px 12px}
+html.phone .anim .yr{display:none}
+html.phone .hlsub{min-height:0}
+html.phone .gapline{font-size:12.5px;margin-bottom:4px}
+@media (max-width:699px) and (max-height:800px){.stage3d{height:110px}}
+@media (max-height:800px){html.phone .stage3d{height:110px}}
+/* ---- price increase from waiting ---- */
+.up{color:#c2410c;font-weight:700}
+:root[data-theme="dark"] .up{color:#ff8a4c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .up{color:#ff8a4c}}
+#animCard button.ptag .up{display:block;margin-top:3px;padding:1px 6px;border-radius:5px;background:#e8590c;color:#fff;font-size:10.5px;line-height:1.3}
+.sched .up{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
 /* ---- three windows ---- */
 .quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
 .nb.big{font-size:16px;padding:12px 20px;flex:none;margin-left:0;max-width:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
@@ -420,6 +476,8 @@ function compute(s){
 }
 
 const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const waitUp = (amt, t) => '+' + money(amt - state.replaceCost);
+const waitWhy = t => '(' + state.growth + '%/yr × ' + t + ' yr' + (t === 1 ? '' : 's') + ')';
 const FLAGS = {
   roofLife:[
     {test:v=>v<10, msg:'Most roofs last longer than this. 15 years is a typical average.', fix:15},
@@ -515,7 +573,7 @@ function render(){
   if(!rows.length){ tb.innerHTML = '<tr><td colspan="3">No purchases in this window.</td></tr>'; }
   rows.forEach(p=>{
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td>'+p.label+(p.fin?' (financed)':'')+'</td><td>'+p.t+'</td><td>'+money(p.amount)+'</td>';
+    tr.innerHTML = '<td>'+p.label+(p.fin?' (financed)':'')+(p.kind==='roof' && p.t>0 && p.amount>state.replaceCost+0.5 ? '<span class="up">'+waitUp(p.amount,p.t)+' from price increases '+waitWhy(p.t)+'</span>' : '')+'</td><td>'+p.t+'</td><td>'+money(p.amount)+'</td>';
     tb.appendChild(tr);
   });
 
@@ -669,7 +727,7 @@ function sceneEvents(act){
         if(i === 0) out.push({t, kind:'repair', fail:false, amt:cost, head:'Patch it today.', sub:'The repair costs ' + money(cost) + '.'});
         else out.push({t, kind:'repair', fail:true, amt:cost, dmg:dmgE, head:'Repair ' + i + ' wears out.', sub:(dmgS ? dmgS + ' ' : '') + 'Patch it again for ' + money(cost) + '.'});
       }
-      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. Time for a new roof.', sub:(dmgS ? dmgS + ' ' : '') + 'Roof prices rose ' + s.growth + '% a year while you waited.' + finNote(roofP)});
+      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. Time for a new roof.', sub:(dmgS ? dmgS + ' ' : '') + 'The new roof costs ' + money(roofP.amount) + ': ' + waitUp(roofP.amount, tr) + ' from price increases ' + waitWhy(tr) + '.' + finNote(roofP)});
     }
     if(s.finRoof && end > tr) out.push({t:end, kind:'paid', fail:false, head:'Paid off in year ' + end + '.', sub:'Total for this path: ' + money(r.totPatch) + '.'});
   }
@@ -803,6 +861,11 @@ function update3D(T, P, dt){
   place(document.getElementById('chipA' + T.n), P.workerX*0.4, 5.6 + P.chipRise*0.6, 1.2, P.chipAlpha, P.chipText);
   place(document.getElementById('chipB' + T.n), 2.7, 0.9 + P.chipRise*0.5, 3.4, P.chip2Alpha, P.chip2Text);
 }
+function verdictSub(){
+  const rp = A.r.patch.find(x => x.kind === 'roof');
+  const up = rp && rp.t > 0 && rp.amount > state.replaceCost + 0.5 ? ' Waiting ' + rp.t + ' years adds <span class="up">' + waitUp(rp.amount, rp.t) + '</span> to the roof price ' + waitWhy(rp.t) + '.' : '';
+  return 'Repair path ' + money(A.r.totPatch) + ', replace now ' + money(A.r.totNow) + '.' + up + ' No credit is given for the repair path\'s newer roof.';
+}
 function drawScene(){
   const $ = id => document.getElementById(id), act = A.act, on = act === 0;
   document.querySelector('.yearrow').style.display = on ? 'flex' : 'none';
@@ -814,7 +877,7 @@ function drawScene(){
     head.style.opacity = 1; sub.style.opacity = 1;
     const d0 = Math.round(A.r.totPatch - A.r.totNow);
     head.innerHTML = hl(Math.abs(d0) < 1 ? 'About the same cost either way.' : (d0 > 0 ? 'Replacing now costs ' + money(d0) + ' less.' : 'Patching first costs ' + money(-d0) + ' less.'));
-    sub.textContent = act === 2 ? 'Under See the numbers: how long each roof lasts, and when each one wears out.' : 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
+    if(act === 2) sub.textContent = 'Under See the numbers: how long each roof lasts, and when each one wears out.'; else sub.innerHTML = verdictSub();
   }
   init3D();
   const info = actInfo(), cur = on ? A.cur : E, L = state.roofLife, cap = Math.max(A.r.totNow, A.r.totPatch, 1);
@@ -824,7 +887,7 @@ function drawScene(){
   if(!on){}
   else if(cur >= E - 1e-9 && !holding){
     head.innerHTML = hl(Math.abs(dN) < 1 ? 'About the same cost either way.' : (dN > 0 ? 'Replacing now costs ' + money(dN) + ' less.' : 'Patching first costs ' + money(-dN) + ' less.'));
-    sub.textContent = 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
+    sub.innerHTML = verdictSub();
   }
   else if(holding){ head.textContent = 'Year ' + C.t + '.'; sub.textContent = [0,1].filter(p => C.evs[p]).map(p => SHORT[p] + ': ' + C.evs[p].head).join('  '); }
   else if(A.playing){ head.textContent = 'Fast-forwarding…'; sub.textContent = nx !== undefined ? 'Next stop: year ' + nx + '. Each repair, replacement and payoff pauses the clock.' : 'Heading to year ' + E + '.'; }
@@ -863,15 +926,16 @@ function drawScene(){
     const tt = $('ptitle' + p); tt.style.background = a.color; { const m = /^#?([0-9a-f]{6})$/i.exec(a.color.trim()); let lum = 0; if(m){ const v = parseInt(m[1], 16); lum = (0.299*(v >> 16) + 0.587*((v >> 8) & 255) + 0.114*(v & 255))/255; } tt.style.color = lum > 0.55 ? '#1d2330' : '#fff'; } tt.textContent = NAMES[p] + (done ? '  ✓ done' : '');
     $('th' + p).style.height = Math.min(100, spent/cap*100) + '%'; $('th' + p).style.background = a.color;
     const other = cum(info[1-p].list, cur*12, inc, state), diff = Math.round(spent - other);
-    $('tm' + p).style.bottom = 'calc(12px + (100% - 116px) * ' + Math.min(1, other/cap) + ')'; $('tm' + p).style.borderTopColor = info[1-p].color; $('tm' + p).title = 'Where the other path is';
+    { const tb = $('th' + p).parentElement, cs = getComputedStyle(tb); $('tm' + p).style.bottom = (parseFloat(cs.bottom) + tb.clientHeight*Math.min(1, other/cap)) + 'px'; } $('tm' + p).style.borderTopColor = info[1-p].color; $('tm' + p).title = 'Where the other path is';
     $('hudSpent' + p).innerHTML = '<span>Spent</span><b>' + money(spent) + '</b>';
   }
   const rp = evsAll[0].find(e => e.kind === 'roof'), rn = evsAll[1].find(e => e.kind === 'roof');
   const tag = (p, ev, title) => { if(!ev) return; const el = $('ptag' + p), open = !!A.tagOpen[p];
     const pd = ev.t > 0 ? money(state.replaceCost) + ' today, rising ' + state.growth + '% a year for ' + ev.t + ' years.' : 'Today\'s price from Your roof.';
-    const h = title + '<b>' + money(ev.amt) + '</b>' + (open ? '<span class="pd">' + pd + '</span><span class="chg" data-chg="1">Change price</span>' : '');
+    const up = ev.t > 0 && ev.amt > state.replaceCost + 0.5 ? '<span class="up">' + waitUp(ev.amt, ev.t) + ' from price increases</span>' : '';
+    const h = title + '<b>' + money(ev.amt) + '</b>' + up + (open ? '<span class="pd">' + pd + '</span><span class="chg" data-chg="1">Change price</span>' : '');
     if(el.dataset.v !== h){ el.dataset.v = h; el.innerHTML = h; el.setAttribute('aria-expanded', String(open)); el.setAttribute('aria-label', plain(title) + ' ' + money(ev.amt) + '. ' + (open ? pd : 'Tap for details.')); } };
-  tag(0, rp, rp && rp.t > 0 ? 'Roof if you wait ' + rp.t + ' yrs' : 'Roof today');
+  tag(0, rp, rp && rp.t > 0 ? 'Roof in year ' + rp.t : 'Roof today');
   tag(1, rn, 'Roof today');
   const incG = !on || cur > 1e-9 || A.shownT >= 0, dd = Math.round(cum(info[0].list, cur*12, incG, state) - cum(info[1].list, cur*12, incG, state)), gp = $('aGap');
   gp.style.display = on ? 'block' : 'none'; gp.textContent = Math.abs(dd) < 1 ? 'So far: both paths have spent the same.' : 'So far: the repair path has spent ' + money(Math.abs(dd)) + (dd > 0 ? ' more.' : ' less.'); gp.style.color = dd > 0 ? info[0].color : A.cols.nowT;
@@ -1056,6 +1120,7 @@ function sumUp(){
 function update(){ syncInputs(); sumUp(); render(); }
 if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => { d.open = false; d.setAttribute('name', 'asm'); });
 /* ---- three windows: one visible at a time, URL hash #1/#2/#3 drives it ---- */
+if(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700) document.documentElement.classList.add('phone');
 const WIN = {cur:0};
 const NEXT_LBL = ['', 'Next: Your assumptions →', 'Next: Watch it play out ▶', ''];
 function winFromHash(){ const n = parseInt((location.hash || '').replace('#', ''), 10); return n >= 1 && n <= 3 ? n : 1; }
