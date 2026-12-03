@@ -2,7 +2,7 @@
 
 A free, neutral calculator that compares the cost over time of patching a roof (then replacing it later) against replacing it now. Roofing first; built so other trades can be added.
 
-Static page: `index.html` (drawing and UI) plus `model.js` (the cost model: pure functions, no DOM, with a built-in check that the default answer is $16,903). No build step.
+Static page: `index.html` (drawing and UI), `model.js` (the cost model: pure functions, no DOM, with a built-in check that the default answer is $16,903) and `trades/roofing.js` (labels, slider ranges, presets and wording for roofing). To add a trade, copy `trades/roofing.js` to `trades/<name>.js`, add a script tag, and open the page with `?trade=<name>`. No build step.
 
 ## Run locally
 

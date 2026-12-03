@@ -485,7 +485,7 @@ html.present .hlsub{font-size:16px}
         </div>
         <p class="sumline" id="sumLine"></p>
         <ul class="sumassume" id="sumAssume"></ul>
-        <div class="sumbtns"><button type="button" class="nb" id="sumPrint">Print or save as PDF</button><button type="button" class="nb" id="sumCopy">Copy a link to these numbers</button></div>
+        <div class="sumbtns"><button type="button" class="nb primary" id="sumShare" hidden>Text or email this summary</button><button type="button" class="nb" id="sumPrint">Print or save as PDF</button><button type="button" class="nb" id="sumCopy">Copy a link to these numbers</button></div>
         <p class="sumfine">These are estimates from the numbers entered, not a quote.</p>
       </section>
       <details class="numbers" id="numbers">
@@ -511,38 +511,11 @@ html.present .hlsub{font-size:16px}
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="model.js"></script>
+<script src="trades/roofing.js"></script>
 <script>
 let H = 20, E = 20, STORY = {now:[], patch:[]};
-/* ---- Trade config. Add HVAC, windows, etc. as new entries; the model and UI read from here. ---- */
-const TRADES = {
-  roofing: {
-    title:'Patch or Replace Calculator',
-    defaults:RVR.DEFAULTS, // model.js owns the numbers
-    // slider ranges and labels (the HTML holds the same values as a fallback)
-    fields:{
-      replaceCost:{label:'Cost to replace today', min:5000, max:60000, step:500},
-      growth:{label:'Yearly roofing price increase', min:0, max:12, step:0.25},
-      roofAge:{label:'Age of your current roof', min:0, max:40, step:1},
-      roofLife:{label:'New roof lifespan', min:5, max:30, step:1},
-      repair1:{label:'Cost of first repair', min:500, max:8000, step:100},
-      repairInc:{label:'Added cost per later repair', min:0, max:1000, step:50},
-      yearsPer:{label:'Years each repair buys', min:1, max:8, step:1},
-      maxRepairs:{label:'Repairs before replacing', min:0, max:6, step:1},
-      damage:{label:'Water damage if a repair fails', min:0, max:10000, step:250},
-      failChance:{label:'Chance a repair fails', min:0, max:100, step:5},
-      deck:{label:'Hidden decking rot, per year of patching', min:0, max:1500, step:50},
-      apr:{label:'Interest rate', min:1, max:20, step:0.5},
-      term:{label:'Loan term', min:2, max:20, step:1},
-      down:{label:'Cash down on financed purchases', min:0, max:50, step:5}
-    },
-    // one-tap starting points; example prices only
-    presets:{label:'Quick start: pick the closest home size (example prices)', items:[
-      {name:'Smaller home', set:{replaceCost:14000}},
-      {name:'Typical home', set:{replaceCost:20000}},
-      {name:'Larger home', set:{replaceCost:30000}}
-    ]}
-  }
-};
+/* ---- Trade config lives in trades/<name>.js (one file per trade). Pick one with ?trade=<name>. ---- */
+const TRADES = window.RVR_TRADES || {};
 const TRADE = TRADES[new URLSearchParams(location.search).get('trade')] || TRADES.roofing;
 const DEFAULTS = Object.assign({}, TRADE.defaults);
 const state = Object.assign({}, DEFAULTS);
@@ -651,9 +624,9 @@ function render(){
   if(Math.abs(diff) < 250){
     verdict.innerHTML = 'The two paths cost about the same through year '+E+'.';
   } else if(diff > 0){
-    verdict.innerHTML = 'Replace now saves ' + money(diff) + ' through year '+E+'.';
+    verdict.innerHTML = 'Replacing now costs ' + money(diff) + ' less through year '+E+'.';
   } else {
-    verdict.innerHTML = 'Patching first saves ' + money(-diff) + ' through year '+E+'.';
+    verdict.innerHTML = 'Patching first costs ' + money(-diff) + ' less through year '+E+'.';
   }
   verdict.innerHTML += '<small>Repair path ' + money(r.totPatch) + ' · Replace now ' + money(r.totNow) + '</small>';
   document.getElementById('chartNote').textContent = 'Each path buys one replacement roof. The comparison ends at the last payment on either path (year ' + E + '). No credit is given for roof life left.';
@@ -1271,6 +1244,16 @@ function shareURL(){
       state[k] = x; }
   }catch(e){}
 })();
+/* send the plain-words summary plus a link with the same numbers (phone share sheet: text, email, AirDrop) */
+function summaryText(){
+  const r = RVR.compute(state), d = Math.round(r.totPatch - r.totNow), W = TRADE.words || {};
+  const head = Math.abs(d) < 1 ? 'Both paths cost about the same' : (d > 0 ? 'Replacing now costs ' + money(d) + ' less' : 'Patching first costs ' + money(-d) + ' less');
+  return head + ' through year ' + r.E + ' (estimate, not a quote).\n' + (W.patchPath || 'Repair, then replace') + ': ' + money(r.totPatch) + '\n' + (W.nowPath || 'Replace now') + ': ' + money(r.totNow) + '\nSee the numbers:';
+}
+if(navigator.share){
+  const sb = document.getElementById('sumShare'); sb.hidden = false;
+  sb.addEventListener('click', async () => { try{ await navigator.share({title:(TRADE.words && TRADE.words.share) || document.title, text:summaryText(), url:shareURL()}); }catch(e){} });
+}
 document.getElementById('sumPrint').addEventListener('click', () => { const nb = document.getElementById('numbers'), was = nb.open; nb.open = true; setTimeout(() => { window.print(); nb.open = was; }, 60); });
 document.getElementById('sumCopy').addEventListener('click', async () => {
   const b = document.getElementById('sumCopy'), url = shareURL(), lbl = 'Copy a link to these numbers';
@@ -1333,6 +1316,10 @@ for(const k in TRADE.fields){
   el.min = f.min; el.max = f.max; el.step = f.step;
   const lab = document.querySelector('label[for="' + k + '"]');
   if(lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = f.label + ' ';
+}
+if(TRADE.words){ const W = TRADE.words;
+  if(W.patchPath){ document.getElementById('ptitle0').textContent = W.patchPath; document.querySelector('.sc.p .k').textContent = W.patchPath; }
+  if(W.nowPath){ document.getElementById('ptitle1').textContent = W.nowPath; document.querySelector('.sc.r .k').textContent = W.nowPath; }
 }
 (function buildPresets(){
   const box = document.getElementById('presets'), P = TRADE.presets;
