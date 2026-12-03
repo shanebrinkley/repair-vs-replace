@@ -148,8 +148,9 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .numbers{margin-top:14px;border-top:1px solid var(--line)}
 .numbers>summary{font-size:16px}
 .subh{font-size:15px;font-weight:600;margin:22px 0 4px}
-button.ptag{font:inherit;font-size:10px;line-height:1.2;border:0;cursor:pointer;text-align:left;transition:max-width .15s}
-button.ptag[aria-expanded=true]{max-width:150px}
+#animCard button.ptag{font:inherit;font-size:10px;line-height:1.2;border:0;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500;cursor:pointer;text-align:left;transition:max-width .15s}
+#animCard button#ptag0{text-align:right}
+#animCard button.ptag[aria-expanded=true]{max-width:150px;background:rgba(29,35,48,.95)}
 .ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
 .ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
 </style>
@@ -276,10 +277,6 @@ button.ptag[aria-expanded=true]{max-width:150px}
         </div>
       <details class="numbers" id="numbers">
         <summary>See the numbers</summary>
-        <div class="legend">
-          <span><i style="border-color:var(--replace)"></i>Replace now</span>
-          <span><i style="border-color:var(--patch)"></i>Patch, then replace</span>
-        </div>
         <p class="spent" id="aSpent"></p>
         <div class="chartbox" style="height:300px"><canvas id="animChart" role="img" aria-label="Chart of total spent on each path as the years pass."></canvas></div>
         <p class="done" id="aNote"></p>
