@@ -115,7 +115,6 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .gapline{display:none;text-align:center;font-weight:700;font-size:14px;margin:0 0 8px}
 .ptag{position:absolute;top:8px;max-width:76px;font-size:10px;line-height:1.2;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500}
 .ptag b{display:block;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-#ptag0{right:8px;text-align:right}#ptag1{left:8px}
 #hudSpent0,#hudSpent1{top:50px}#hudSpent1{left:auto;right:8px;text-align:right}
 .hud{padding:4px 7px}.hud b{font-size:14px}
 .pcap{font-size:12.5px;line-height:1.35;padding:8px;min-height:108px;border-radius:0 0 8px 8px;background:var(--soft);color:var(--ink)}
@@ -148,10 +147,6 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .numbers{margin-top:14px;border-top:1px solid var(--line)}
 .numbers>summary{font-size:16px}
 .subh{font-size:15px;font-weight:600;margin:22px 0 4px}
-#animCard button.ptag{font:inherit;font-size:10px;line-height:1.2;border:0;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500;cursor:pointer;text-align:left;transition:max-width .15s}
-#animCard button#ptag0{text-align:right}
-#animCard button.ptag{max-width:150px}
-#animCard button.ptag[aria-expanded=true]{max-width:150px;background:rgba(29,35,48,.95)}
 .ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
 .ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
 /* ---- phones: the two paths stack (repair on top, replace below); desktop keeps them side by side ---- */
@@ -160,11 +155,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 @media (max-width:699px){
 .duo{grid-template-columns:minmax(0,1fr);gap:6px}
 .ptitle{height:26px;font-size:12px;padding:4px 8px}
-.stage3d{height:128px}
+.stage3d{height:112px}
 .thermo{top:8px;bottom:8px;left:8px;width:12px}
 .tmark{left:4px;width:20px}
 #hudSpent0,#hudSpent1{top:8px;left:26px;right:auto;text-align:left}
-#animCard button#ptag0,#animCard button#ptag1{left:auto;right:8px;top:6px;text-align:right;max-width:150px}
 .pcap{min-height:0;padding:5px 8px;font-size:12px}
 .pcap b{display:inline;margin:0 4px 0 0}
 .steps button{flex-direction:row;gap:6px;min-height:40px;padding:6px 4px}
@@ -182,11 +176,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 }
 html.phone .duo{grid-template-columns:minmax(0,1fr);gap:6px}
 html.phone .ptitle{height:26px;font-size:12px;padding:4px 8px}
-html.phone .stage3d{height:128px}
+html.phone .stage3d{height:112px}
 html.phone .thermo{top:8px;bottom:8px;left:8px;width:12px}
 html.phone .tmark{left:4px;width:20px}
 html.phone #hudSpent0,html.phone #hudSpent1{top:8px;left:26px;right:auto;text-align:left}
-html.phone #animCard button#ptag0,html.phone #animCard button#ptag1{left:auto;right:8px;top:6px;text-align:right;max-width:150px}
 html.phone .pcap{min-height:0;padding:5px 8px;font-size:12px}
 html.phone .pcap b{display:inline;margin:0 4px 0 0}
 html.phone .steps button{flex-direction:row;gap:6px;min-height:40px;padding:6px 4px}
@@ -201,13 +194,13 @@ html.phone .anim .bar button{padding:6px 12px}
 html.phone .anim .yr{display:none}
 html.phone .hlsub{min-height:0}
 html.phone .gapline{font-size:12.5px;margin-bottom:4px}
-@media (max-width:699px) and (max-height:800px){.stage3d{height:110px}}
-@media (max-height:800px){html.phone .stage3d{height:110px}}
+@media (max-width:699px) and (max-height:800px){.stage3d{height:96px}.hl{font-size:18px}.bigyear b{font-size:16px}.recap{padding:4px 10px}}
+@media (max-width:380px){#animCard .pane .prow:not(.pop) .upw{display:none}#animCard .pane .prow .fin{font-size:11.5px}}
+@media (max-height:800px){html.phone .stage3d{height:96px}}
 /* ---- price increase from waiting ---- */
 .up{color:#c2410c;font-weight:700}
 :root[data-theme="dark"] .up{color:#ff8a4c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .up{color:#ff8a4c}}
-#animCard button.ptag .up{display:block;margin-top:3px;padding:1px 6px;border-radius:5px;background:#e8590c;color:#fff;font-size:10.5px;line-height:1.3}
 .sched .up{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
 /* ---- three windows ---- */
 .quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
@@ -261,12 +254,58 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
   .hl{font-size:24px;min-height:0}
   .hlsub{font-size:13px;min-height:2.6em;margin:4px 0 6px}
   .stage3d{height:178px}
-  .yearrow{display:none!important}
   .ptitle{height:32px;font-size:12px}
   .pcap{min-height:64px;font-size:12px;padding:6px 8px}
   .gapline{font-size:13px;margin-bottom:6px}
   .strip{padding:8px 12px}.strip .verdict{font-size:16px}
 }
+/* ---- one-screen scene ---- */
+#animCard .note.lead{display:none}
+.anim .bar{gap:6px 8px}
+.anim .bar .pills{margin:0 0 0 auto}
+.anim .yr{display:none}
+.hl{font-size:clamp(20px,1.6vw + 10px,30px);min-height:0}
+.hlsub{font-size:14px;min-height:1.4em;margin:4px 0 6px}
+.hlsub:empty{min-height:0;margin:0 0 4px}
+.stage{padding:12px 14px 10px}
+.yearrow{margin-bottom:6px}
+.bigyear b{font-size:22px}
+.track{height:6px}
+.track input[type=range]{position:absolute;left:-8px;right:-8px;top:-10px;width:calc(100% + 16px);height:26px;opacity:0;cursor:pointer;margin:0}
+.track .evdot.x{border-color:#e8590c;background:#e8590c}
+.gapline{margin:0 0 6px}
+.ptitle{height:34px}
+@media (min-width:700px){html:not(.phone) .stage3d{height:clamp(150px,calc(100vh - 530px),290px)}}
+#hudSpent0,#hudSpent1{top:8px}
+.thermo{top:58px}
+.pcap{min-height:2.9em;padding:5px 8px 7px}
+.pcap b{display:inline;margin-right:4px}
+#animCard .pane .prow{position:static;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:100%;max-width:none;margin:0;border:0;border-radius:0;padding:6px 8px 2px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;transition:background .25s}
+#animCard .pane .prow .pt{color:var(--muted)}
+#animCard .pane .prow b{display:inline;font-size:14px;font-weight:800}
+#animCard .pane .prow .fin{color:var(--muted)}
+#animCard .pane .prow .up{display:inline;padding:0;border-radius:5px;background:transparent;font-size:13px;transition:background .25s,color .25s,padding .25s}
+#animCard .pane .prow.pop{background:var(--warn-bg)}
+#animCard .pane .prow.pop .up{background:#e8590c;color:#fff;padding:1px 7px;animation:upPop .6s ease-out}
+@keyframes upPop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#animCard .pane .prow.pop .up{animation:none}}
+#animCard .pane .prow .pd{flex-basis:100%;font-size:12px;color:var(--muted)}
+#animCard .pane .prow .chg{color:var(--accent)}
+@media (max-width:699px){
+  .anim .bar .pills{margin:0}
+  .hlsub{font-size:12.5px;margin:2px 0 4px}
+  .gapline{font-size:12px}
+  .stage{padding:8px 10px 8px}
+  .bigyear{font-size:13px}.bigyear b{font-size:18px}
+  .yearrow{gap:8px;margin-bottom:4px}
+  .thermo{top:8px}
+  #animCard .pane .prow{font-size:12px;padding:4px 8px 1px}
+  #animCard .pane .prow b{font-size:12.5px}
+  #animCard .pane .prow .up{font-size:12px}
+  .pcap{min-height:0;padding:2px 8px 5px}
+}
+html.phone .anim .bar .pills{margin:0}
+html.phone .thermo{top:8px}
 </style>
 </head>
 <body>
@@ -324,16 +363,15 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
 
     <section class="card anim win" id="animCard" data-win="3" aria-labelledby="h3w" hidden>
       <h2 class="step wh" id="h3w" tabindex="-1">Watch it play out</h2>
-      <p class="note lead">The years fast-forward and pause at every repair and replacement. Tap a roof price tag to see where it comes from.</p>
       <button type="button" class="recap" id="recap" aria-label="Change these numbers"><span id="recapT"></span><span class="rc">Change ›</span></button>
-      <div class="pills" role="group" aria-label="Views">
-        <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
-      </div>
       <div class="bar">
         <button type="button" class="play" id="aPlay">Play</button>
         <button type="button" id="aRestart">Restart</button>
         <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
-        <div class="yr" id="aYearBox"></div>
+        <div class="yr" id="aYearBox" hidden></div>
+        <div class="pills" role="group" aria-label="Views">
+          <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
+        </div>
       </div>
         <div class="stage">
           <div class="hl" id="aHead"></div>
@@ -342,22 +380,23 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
           <div class="yearrow">
             <div class="bigyear">Year <b id="aYr">0</b></div>
             <div class="ff" id="aFF" aria-hidden="true">&#9654;&#9654;</div>
-            <div class="track" id="aTrack" aria-hidden="true"><i class="headdot" id="aHeadDot"></i></div>
+            <div class="track" id="aTrack"><i class="headdot" id="aHeadDot"></i><input type="range" id="aScrub" min="0" max="10" step="0.05" value="0" aria-label="Drag to move through the years"></div>
           </div>
-          <input type="range" id="aScrub" min="0" max="10" step="0.05" value="0" aria-label="Drag to move through the years" style="display:none;width:100%;margin:2px 0 10px">
           <div class="gapline" id="aGap"></div>
           <div class="duo" id="duo">
             <div class="pane"><div class="ptitle" id="ptitle0">Repair, then replace</div>
               <div class="stage3d" id="stage3d0"><canvas id="three0" aria-hidden="true"></canvas>
                 <div class="thermo" aria-hidden="true"><i id="th0"></i></div><div class="tmark" id="tm0"></div>
-                <div class="hud hl-l" id="hudSpent0"></div><button type="button" class="ptag" id="ptag0" aria-expanded="false"></button>
+                <div class="hud hl-l" id="hudSpent0"></div>
                 <div class="chip3 dark" id="chipA0"></div><div class="chip3 warn" id="chipB0"></div></div>
+              <button type="button" class="ptag prow" id="ptag0" aria-expanded="false"></button>
               <div class="pcap" id="cap0" aria-hidden="true"></div></div>
             <div class="pane"><div class="ptitle" id="ptitle1">Replace now</div>
               <div class="stage3d" id="stage3d1"><canvas id="three1" aria-hidden="true"></canvas>
                 <div class="thermo" aria-hidden="true"><i id="th1"></i></div><div class="tmark" id="tm1"></div>
-                <div class="hud hl-l" id="hudSpent1"></div><button type="button" class="ptag" id="ptag1" aria-expanded="false"></button>
+                <div class="hud hl-l" id="hudSpent1"></div>
                 <div class="chip3 dark" id="chipA1"></div><div class="chip3 warn" id="chipB1"></div></div>
+              <button type="button" class="ptag prow" id="ptag1" aria-expanded="false"></button>
               <div class="pcap" id="cap1" aria-hidden="true"></div></div>
           </div>
           <svg id="scene" viewBox="0 0 400 250" role="img" aria-label="Illustration of a house. The roof is patched, leaks, and is eventually replaced as the years pass. The text above describes each step.">
@@ -714,30 +753,34 @@ function sceneEvents(act){
   const finNote = p => s.finRoof ? ' Financed at ' + s.apr + '% over ' + s.term + ' years: about ' + money(pmt(p.amount*(1 - s.down/100), s.apr, s.term)) + ' a month' + (s.down > 0 ? ', ' + money(p.amount*s.down/100) + ' down' : '') + '.' : '';
   const dmgS = (s.damage > 0 && s.failChance > 0) ? (s.failChance >= 100 ? 'Water damage: ' + money(s.damage) + '.' : 'There is a ' + s.failChance + '% chance of ' + money(s.damage) + ' in water damage (' + money(s.damage*s.failChance/100) + ' expected).') : '';
   const dmgE = (s.damage > 0 && s.failChance > 0) ? s.damage*s.failChance/100 : 0;
+  const dmgN = dmgE ? (s.failChance >= 100 ? money(s.damage) + ' water damage.' : s.failChance + '% chance of ' + money(s.damage) + ' water damage.') : '';
   if(act === 1){
     const p = r.now[0], end = endYear(r.now);
-    out.push({t:0, kind:'roof', fail:false, amt:p.amount, head:'Replace it today.', sub:finNote(p).trim() || 'Paid in cash.'});
-    if(end > 0) out.push({t:end, kind:'paid', fail:false, head:'Paid off in year ' + end + '.', sub:'One roof, no repairs and no water damage. Total for this path: ' + money(r.totNow) + '.'});
+    out.push({t:0, kind:'roof', fail:false, amt:p.amount, head:'Replace it today.', sub:''});
+    if(end > 0) out.push({t:end, kind:'paid', fail:false, head:'Paid off.', sub:'One roof, no repairs, no water damage.'});
   } else {
     const n = s.maxRepairs, tr = n*s.yearsPer, roofP = r.patch.filter(p => p.kind === 'roof')[0], end = endYear(r.patch);
-    if(n === 0) out.push({t:0, kind:'roof', fail:false, amt:roofP.amount, head:'Replace it today.', sub:finNote(roofP).trim() || 'Paid in cash.'});
+    if(n === 0) out.push({t:0, kind:'roof', fail:false, amt:roofP.amount, head:'Replace it today.', sub:''});
     else {
       for(let i = 0; i < n; i++){
         const t = i*s.yearsPer, cost = s.repair1 + i*s.repairInc;
-        if(i === 0) out.push({t, kind:'repair', fail:false, amt:cost, head:'Patch it today.', sub:'The repair costs ' + money(cost) + '.'});
-        else out.push({t, kind:'repair', fail:true, amt:cost, dmg:dmgE, head:'Repair ' + i + ' wears out.', sub:(dmgS ? dmgS + ' ' : '') + 'Patch it again for ' + money(cost) + '.'});
+        if(i === 0) out.push({t, kind:'repair', fail:false, amt:cost, head:'Patch it today.', sub:''});
+        else out.push({t, kind:'repair', fail:true, amt:cost, dmg:dmgE, head:'Repair ' + i + ' wears out.', sub:(dmgN ? dmgN + ' ' : '') + 'Patched again.'});
       }
-      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. Time for a new roof.', sub:(dmgS ? dmgS + ' ' : '') + 'The new roof costs ' + money(roofP.amount) + ': ' + waitUp(roofP.amount, tr) + ' from price increases ' + waitWhy(tr) + '.' + finNote(roofP)});
+      out.push({t:tr, kind:'roof', fail:true, amt:roofP.amount, dmg:dmgE, head:'Repair ' + n + ' wears out. New roof.', sub:(dmgN ? dmgN + ' ' : '') + (s.finRoof ? 'Financed: ' + money(pmt(roofP.amount*(1 - s.down/100), s.apr, s.term)) + '/mo.' : 'Paid in cash.')});
     }
-    if(s.finRoof && end > tr) out.push({t:end, kind:'paid', fail:false, head:'Paid off in year ' + end + '.', sub:'Total for this path: ' + money(r.totPatch) + '.'});
+    if(s.finRoof && end > tr) out.push({t:end, kind:'paid', fail:false, head:'Paid off.', sub:'Nothing more to pay.'});
   }
   return out;
 }
+const yr1 = t => Math.round(t*10)/10;
+function stopTimes(){ const ts = [...sceneEvents(0), ...sceneEvents(1)].map(e => e.t); if(A.cross) ts.push(A.cross.t); return [...new Set(ts)].sort((x,y) => x-y); }
 function buildTrack(){
   const tk = document.getElementById('aTrack'); if(!tk) return;
   tk.querySelectorAll('.evdot').forEach(n => n.remove());
   if(A.act !== 0 || !A.r) return;
   [...sceneEvents(0), ...sceneEvents(1)].forEach(e => { const d = document.createElement('i'); d.className = 'evdot'; d.style.left = (e.t/E*100) + '%'; tk.appendChild(d); });
+  if(A.cross){ const d = document.createElement('i'); d.className = 'evdot x'; d.style.left = (A.cross.t/E*100) + '%'; d.title = 'Repair path now costs more'; tk.appendChild(d); }
 }
 /* ---- 3D scene (three.js). Falls back to the SVG scene if WebGL is unavailable ---- */
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -857,7 +900,7 @@ function update3D(T, P, dt){
   T.rn.render(T.scene, T.camObj);
   // overlay chips follow points in the scene
   const w = T.host.clientWidth, h = T.host.clientHeight, v = new THREE.Vector3();
-  const place = (el, x, y, z, al, txt) => { if(txt !== undefined && el.textContent !== txt) el.textContent = txt; v.set(x, y, z).project(T.camObj); el.style.left = ((v.x*0.5 + 0.5)*w) + 'px'; el.style.top = ((-v.y*0.5 + 0.5)*h) + 'px'; el.style.opacity = al; };
+  const place = (el, x, y, z, al, txt) => { if(txt !== undefined && el.textContent !== txt) el.textContent = txt; v.set(x, y, z).project(T.camObj); const hw = el.offsetWidth/2 + 4, hh = el.offsetHeight/2 + 4; el.style.left = Math.min(w - hw, Math.max(hw, (v.x*0.5 + 0.5)*w)) + 'px'; el.style.top = Math.min(h - hh, Math.max(hh, (-v.y*0.5 + 0.5)*h)) + 'px'; el.style.opacity = al; };
   place(document.getElementById('chipA' + T.n), P.workerX*0.4, 5.6 + P.chipRise*0.6, 1.2, P.chipAlpha, P.chipText);
   place(document.getElementById('chipB' + T.n), 2.7, 0.9 + P.chipRise*0.5, 3.4, P.chip2Alpha, P.chip2Text);
 }
@@ -882,18 +925,18 @@ function drawScene(){
   init3D();
   const info = actInfo(), cur = on ? A.cur : E, L = state.roofLife, cap = Math.max(A.r.totNow, A.r.totPatch, 1);
   const evsAll = [sceneEvents(0), sceneEvents(1)], NAMES = ['Repair, then replace', 'Replace now'], SHORT = ['Repair path', 'Replace now'];
-  const allT = [...new Set([...evsAll[0], ...evsAll[1]].map(e => e.t))].sort((x,y) => x-y), nx = allT.find(t => t > A.shownT + 1e-9);
+  const allT = stopTimes(), nx = allT.find(t => t > A.shownT + 1e-9);
   const dN = Math.round(A.r.totPatch - A.r.totNow);
   if(!on){}
   else if(cur >= E - 1e-9 && !holding){
     head.innerHTML = hl(Math.abs(dN) < 1 ? 'About the same cost either way.' : (dN > 0 ? 'Replacing now costs ' + money(dN) + ' less.' : 'Patching first costs ' + money(-dN) + ' less.'));
     sub.innerHTML = verdictSub();
   }
-  else if(holding){ head.textContent = 'Year ' + C.t + '.'; sub.textContent = [0,1].filter(p => C.evs[p]).map(p => SHORT[p] + ': ' + C.evs[p].head).join('  '); }
-  else if(A.playing){ head.textContent = 'Fast-forwarding…'; sub.textContent = nx !== undefined ? 'Next stop: year ' + nx + '. Each repair, replacement and payoff pauses the clock.' : 'Heading to year ' + E + '.'; }
+  else if(holding){ if(C.cross){ head.textContent = 'Repair path now costs more.'; sub.textContent = 'From here on, patching first is the more expensive path.'; } else if(C.t === 0){ head.textContent = 'Today: patch it, or replace it.'; sub.textContent = ''; } else { head.textContent = [0,1].filter(p => C.evs[p]).map(p => SHORT[p] + ': ' + plain(C.evs[p].head).replace(/\.$/, '')).join(' · ') + '.'; sub.textContent = ''; } }
+  else if(A.playing){ head.textContent = 'Fast-forwarding to year ' + yr1(nx !== undefined ? nx : E) + '…'; sub.textContent = ''; }
   else { head.textContent = cur <= 0 ? 'Repair vs. replace, side by side.' : 'Paused.'; sub.textContent = cur <= 0 ? 'Press Play to watch the years go by.' : 'Press Play to keep going.'; }
   head.style.opacity = on ? hlAlpha : 1; sub.style.opacity = on ? hlAlpha : 1;
-  $('aYr').textContent = Math.floor(cur + 1e-9);
+  $('aYr').textContent = holding ? yr1(C.t) : (A.shownT > Math.floor(cur + 1e-9) && A.shownT <= cur + 1e-9 ? yr1(A.shownT) : Math.floor(cur + 1e-9));
   const sc = $('aScrub'); if(on){ sc.style.display = 'block'; sc.max = E; if(document.activeElement !== sc) sc.value = cur; }
   $('aFF').classList.toggle('on', on && A.playing && !holding && A.gap <= 0);
   const dot = $('aHeadDot'); if(dot) dot.style.left = (Math.min(cur, E)/E*100) + '%';
@@ -912,12 +955,12 @@ function drawScene(){
     const inc = !on || cur > 1e-9 || A.shownT >= 0, spent = cum(a.list, cur*12, inc, state);
     STs[p] = {roofCol:col, cracks: roofReached ? 0 : Math.max(0, Math.min(0.9, (oldAge - 0.5)*2)), np, stain: fails ? Math.min(0.7, 0.2 + state.failChance/100*0.5) : 0, dripping,
       vis: active ? Math.min(1, el/0.8) * Math.min(1, A.hold/0.8) : 0, workerX: np ? PATCH3[Math.min(np,6)-1][0] : 0.5, workerZ: np ? Math.min(1.6, PATCH3[Math.min(np,6)-1][1] + 0.75) : 0.9, close: active, yps: A.yps,
-      chipText: ce ? (ce.kind === 'paid' ? 'Paid off' : '+' + money(ce.amt)) : '', chipAlpha: al, chipRise: rise,
+      chipText: ce ? (ce.kind === 'paid' ? 'Paid off' : '+' + money(ce.amt)) : '', chipAlpha: ce && ce.kind === 'roof' ? 0 : al, chipRise: rise,
       chip2Text: ce && ce.dmg > 0 ? money(ce.dmg) + ' expected' : '', chip2Alpha: ce && ce.dmg > 0 ? al : 0};
     // caption under each house
     const lr = reached[reached.length - 1], paidEv = evs.find(e => e.kind === 'paid'), nextEv = evs.find(e => e.t > cur + 1e-9), done = evs.length > 0 && reached.length === evs.length;
     let cap_;
-    if(ce) cap_ = '<b>' + (ce.kind === 'paid' ? '' : 'Year ' + ce.t + ': ') + hl(plain(ce.head)) + '</b>' + hl(ce.sub);
+    if(ce) cap_ = '<b>' + hl(plain(ce.head)) + '</b>' + hl(ce.sub);
     else if(!lr) cap_ = 'Starting…';
     else if(lr.kind === 'paid') cap_ = '<b>Paid off in year ' + lr.t + '.</b>Nothing more to pay on this path.';
     else if(lr.kind === 'roof') cap_ = '<b>New roof is in.</b>' + (paidEv ? 'Payments continue until year ' + paidEv.t + '.' : 'Nothing more to pay.');
@@ -932,13 +975,15 @@ function drawScene(){
   const rp = evsAll[0].find(e => e.kind === 'roof'), rn = evsAll[1].find(e => e.kind === 'roof');
   const tag = (p, ev, title) => { if(!ev) return; const el = $('ptag' + p), open = !!A.tagOpen[p];
     const pd = ev.t > 0 ? money(state.replaceCost) + ' today, rising ' + state.growth + '% a year for ' + ev.t + ' years.' : 'Today\'s price from Your roof.';
-    const up = ev.t > 0 && ev.amt > state.replaceCost + 0.5 ? '<span class="up">' + waitUp(ev.amt, ev.t) + ' from price increases</span>' : '';
-    const h = title + '<b>' + money(ev.amt) + '</b>' + up + (open ? '<span class="pd">' + pd + '</span><span class="chg" data-chg="1">Change price</span>' : '');
-    if(el.dataset.v !== h){ el.dataset.v = h; el.innerHTML = h; el.setAttribute('aria-expanded', String(open)); el.setAttribute('aria-label', plain(title) + ' ' + money(ev.amt) + '. ' + (open ? pd : 'Tap for details.')); } };
+    const up = ev.t > 0 && ev.amt > state.replaceCost + 0.5 ? '<span class="up">' + waitUp(ev.amt, ev.t) + '<span class="upw"> from price increases</span></span>' : '';
+    const fin = '<span class="fin">· ' + (state.finRoof ? 'financed, ' + money(pmt(ev.amt*(1 - state.down/100), state.apr, state.term)) + '/mo' : 'paid cash') + '</span>';
+    const h = '<span class="pt">' + title + '</span><b>' + money(ev.amt) + '</b>' + (up || fin) + (open ? '<span class="pd">' + pd + '</span><span class="chg" data-chg="1">Change price</span>' : '');
+    if(el.dataset.v !== h){ el.dataset.v = h; el.innerHTML = h; el.setAttribute('aria-expanded', String(open)); el.setAttribute('aria-label', plain(title) + ' ' + money(ev.amt) + '. ' + (open ? pd : 'Tap for details.')); }
+    el.classList.toggle('pop', !!(holding && C.evs && C.evs[p] && C.evs[p].kind === 'roof')); };
   tag(0, rp, rp && rp.t > 0 ? 'Roof in year ' + rp.t : 'Roof today');
   tag(1, rn, 'Roof today');
   const incG = !on || cur > 1e-9 || A.shownT >= 0, dd = Math.round(cum(info[0].list, cur*12, incG, state) - cum(info[1].list, cur*12, incG, state)), gp = $('aGap');
-  gp.style.display = on ? 'block' : 'none'; gp.textContent = Math.abs(dd) < 1 ? 'So far: both paths have spent the same.' : 'So far: the repair path has spent ' + money(Math.abs(dd)) + (dd > 0 ? ' more.' : ' less.'); gp.style.color = dd > 0 ? info[0].color : A.cols.nowT;
+  gp.style.display = on ? 'block' : 'none'; gp.textContent = Math.abs(dd) < 1 ? 'So far, both paths have spent the same.' : 'Repair path has spent ' + money(Math.abs(dd)) + (dd > 0 ? ' more' : ' less') + ' so far.'; gp.style.color = dd > 0 ? info[0].color : A.cols.nowT;
   if(T3.ok){ $('duo').dataset.gl = 1; if(!T3.run){ T3.run = true; T3.last = performance.now(); requestAnimationFrame(loop3); } }
   if(!A.playing && holding && !A.dripRaf && STs.some(x => x.dripping)){ A.dripRaf = requestAnimationFrame(() => { A.dripRaf = 0; drawScene(); }); }
 }
@@ -998,7 +1043,7 @@ function animTick(ts){
     else {
       // slow-exponential time lapse: ease out of each stop, cruise fast through the middle, ease into the next stop
       const evsP = [sceneEvents(0), sceneEvents(1)], evs = [...evsP[0], ...evsP[1]];
-      const nxt = evs.map(e => e.t).sort((x,y)=>x-y).find(t => t > A.shownT + 1e-9);
+      const nxt = stopTimes().find(t => t > A.shownT + 1e-9);
       const target = nxt !== undefined ? nxt : a.end;
       if(!A.seg || A.seg.t1 !== target){ const g = Math.max(0, target - A.cur); A.seg = {t0:A.cur, t1:target, el:0, dur: g <= 0 ? 0 : (0.9 + 1.0*Math.log(1 + g)) / A.speed}; }
       const sg = A.seg; sg.el += dt;
@@ -1008,11 +1053,11 @@ function animTick(ts){
       if(u >= 1){
         A.cur = sg.t1; A.seg = null;
         if(nxt !== undefined){
-          A.shownT = nxt; A.holdTotal = A.hold = 3.6 / A.speed; A.yps = 0;
+          A.shownT = nxt; const isX = !!(A.cross && Math.abs(nxt - A.cross.t) < 1e-9); A.holdTotal = A.hold = (nxt === 0 ? 2.0 : isX ? 3.0 : 3.6) / A.speed; A.yps = 0;
           const pe = evsP.map(l => l.find(x => x.t === nxt) || null);
-          A.callout = {t:nxt, evs:pe};
-          document.getElementById('aLive').textContent = 'Year ' + nxt + '. ' + pe.map((x, i) => x ? (i ? 'Replace now: ' : 'Repair path: ') + x.head + ' ' + x.sub : '').join(' ');
-        } else { A.gap = (A.act === 0 ? 5 : 1.0) / A.speed; A.yps = 0; }
+          A.callout = {t:nxt, evs:pe, cross:isX};
+          document.getElementById('aLive').textContent = isX ? 'Year ' + yr1(nxt) + '. The repair path now costs more.' : 'Year ' + nxt + '. ' + pe.map((x, i) => x ? (i ? 'Replace now: ' : 'Repair path: ') + x.head + ' ' + x.sub : '').join(' ');
+        } else { A.gap = (A.act === 0 ? 0.6 : 1.0) / A.speed; A.yps = 0; }
       }
     }
   } else if(A.act === 2){
@@ -1073,8 +1118,8 @@ document.getElementById('aRestart').addEventListener('click', ()=> animPlayFrom(
 }));
 document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); return; } if(n === 2){ const nb = document.getElementById('numbers'); nb.open = true; nb.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); } animPlayFrom(n); }));
 document.getElementById('aScrub').addEventListener('input', e => {
-  animStop(); const x = Math.min(E, Math.max(0, Number(e.target.value)));
-  const ts = [...sceneEvents(0), ...sceneEvents(1)].map(v => v.t).filter(t => t <= x + 1e-9);
+  animStop(); if(A.act !== 0) startAct(0); const x = Math.min(E, Math.max(0, Number(e.target.value)));
+  const ts = stopTimes().filter(t => t <= x + 1e-9);
   A.cur = x; A.shownT = ts.length && x > 1e-9 ? Math.max(...ts) : -1; A.hold = 0; A.gap = 0; A.callout = null; A.seg = null; A.yps = 0; drawAnim();
 });
 document.getElementById('aSpeed').addEventListener('click', ()=>{
