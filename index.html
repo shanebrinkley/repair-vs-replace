@@ -306,9 +306,35 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
 }
 html.phone .anim .bar .pills{margin:0}
 html.phone .thermo{top:8px}
+/* v2: bigger tap targets for field use */
+.anim .bar button,.seg button{min-height:44px}
+.pills button{min-height:40px}
+.flag button{min-height:36px;padding:4px 10px}
+.recap{min-height:44px}
+/* v2: quick presets (config-driven, see TRADES) */
+.presets{margin:0 0 14px}
+.presets .pl{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.presets .pb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px}
+.presets button{font:inherit;min-height:56px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 6px;cursor:pointer;line-height:1.2;text-align:center}
+.presets button b{display:block;font-size:15px;font-weight:600}
+.presets button span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.presets button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.presets button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* v2: on phones drop the speed toggle so the controls stay on one row */
+@media (max-width:699px){#aSpeed{display:none}}
+html.phone #aSpeed{display:none}
+/* v2: customer view hides the controls and leaves the story */
+.exitp{display:none}
+html.present .exitp{display:block;position:fixed;top:10px;right:10px;z-index:30;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+html.present h1,html.present .proto,html.present .steps,html.present #recap,html.present #numbers,html.present .wnav,html.present #aAdjust,html.present .anim .bar .pills,html.present #aSpeed,html.present #h3w,html.present #custView{display:none!important}
+html.present .wrap{padding-top:60px}
+html.present #animCard{border:0;background:transparent;padding:0}
+html.present .hl{font-size:clamp(26px,3vw + 12px,46px)}
+html.present .hlsub{font-size:16px}
 </style>
 </head>
 <body>
+<button type="button" class="exitp" id="exitPresent">✕ Exit customer view</button>
 <div class="wrap">
   <h1>Patch or Replace Calculator</h1>
   <div class="proto">Prototype. All numbers are example values, not real pricing.</div>
@@ -323,6 +349,7 @@ html.phone .thermo{top:8px}
       <h2 class="step wh" id="h1w" tabindex="-1">Your roof</h2>
       <p class="note lead">See which costs less: replacing your roof now, or patching it and replacing later.</p>
       <div class="quick"><button type="button" class="nb primary big" id="quickPlay">▶ Play with example numbers</button><span class="qn">Or set your own below. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</span></div>
+      <div class="presets" id="presets"></div>
       <div class="groups three">
         <div class="row"><label for="replaceCost">Cost to replace today <output id="o_replaceCost"></output></label><input type="range" id="replaceCost" min="5000" max="60000" step="500"><div class="fl" id="f_replaceCost"></div></div>
         <div class="row"><label for="growth">Yearly roofing price increase <output id="o_growth"></output></label><input type="range" id="growth" min="0" max="12" step="0.25"><div class="fl" id="f_growth"></div></div>
@@ -368,6 +395,7 @@ html.phone .thermo{top:8px}
         <button type="button" class="play" id="aPlay">Play</button>
         <button type="button" id="aRestart">Restart</button>
         <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
+        <button type="button" id="custView" title="Hide the controls and show only the story and the answer">⛶ Customer view</button>
         <div class="yr" id="aYearBox" hidden></div>
         <div class="pills" role="group" aria-label="Views">
           <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
@@ -457,7 +485,37 @@ html.phone .thermo{top:8px}
 <script src="vendor/three.min.js"></script>
 <script>
 let H = 20, E = 20, STORY = {now:[], patch:[]};
-const DEFAULTS = {replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, finRoof:1, finRepair:0, apr:8, term:10, down:0};
+/* ---- Trade config. Add HVAC, windows, etc. as new entries; the model and UI read from here. ---- */
+const TRADES = {
+  roofing: {
+    title:'Patch or Replace Calculator',
+    defaults:{replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, finRoof:1, finRepair:0, apr:8, term:10, down:0},
+    // slider ranges and labels (the HTML holds the same values as a fallback)
+    fields:{
+      replaceCost:{label:'Cost to replace today', min:5000, max:60000, step:500},
+      growth:{label:'Yearly roofing price increase', min:0, max:12, step:0.25},
+      roofAge:{label:'Age of your current roof', min:0, max:40, step:1},
+      roofLife:{label:'New roof lifespan', min:5, max:30, step:1},
+      repair1:{label:'Cost of first repair', min:500, max:8000, step:100},
+      repairInc:{label:'Added cost per later repair', min:0, max:1000, step:50},
+      yearsPer:{label:'Years each repair buys', min:1, max:8, step:1},
+      maxRepairs:{label:'Repairs before replacing', min:0, max:6, step:1},
+      damage:{label:'Water damage if a repair fails', min:0, max:10000, step:250},
+      failChance:{label:'Chance a repair fails', min:0, max:100, step:5},
+      apr:{label:'Interest rate', min:1, max:20, step:0.5},
+      term:{label:'Loan term', min:2, max:20, step:1},
+      down:{label:'Cash down on financed purchases', min:0, max:50, step:5}
+    },
+    // one-tap starting points; example prices only
+    presets:{label:'Quick start: pick the closest home size (example prices)', items:[
+      {name:'Smaller home', set:{replaceCost:14000}},
+      {name:'Typical home', set:{replaceCost:20000}},
+      {name:'Larger home', set:{replaceCost:30000}}
+    ]}
+  }
+};
+const TRADE = TRADES[new URLSearchParams(location.search).get('trade')] || TRADES.roofing;
+const DEFAULTS = Object.assign({}, TRADE.defaults);
 const state = Object.assign({}, DEFAULTS);
 
 function pmt(P, aprPct, years){
@@ -1203,6 +1261,44 @@ document.querySelectorAll('.seg button').forEach(b=>{
 document.getElementById('reset').addEventListener('click', ()=>{ Object.assign(state, DEFAULTS); update(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>setTimeout(render, 50));
 new MutationObserver(()=>setTimeout(render, 50)).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+/* ---- apply trade config to the inputs ---- */
+for(const k in TRADE.fields){
+  const f = TRADE.fields[k], el = document.getElementById(k); if(!el) continue;
+  el.min = f.min; el.max = f.max; el.step = f.step;
+  const lab = document.querySelector('label[for="' + k + '"]');
+  if(lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = f.label + ' ';
+}
+(function buildPresets(){
+  const box = document.getElementById('presets'), P = TRADE.presets;
+  if(!P || !P.items.length){ box.remove(); return; }
+  box.innerHTML = '<p class="pl" id="presetLbl"></p><div class="pb" role="group" aria-labelledby="presetLbl"></div>';
+  box.querySelector('.pl').textContent = P.label;
+  P.items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button';
+    const k = Object.keys(it.set)[0];
+    b.innerHTML = '<b></b><span></span>';
+    b.querySelector('b').textContent = it.name;
+    b.querySelector('span').textContent = FMT[k] ? FMT[k](it.set[k]) : String(it.set[k]);
+    b.addEventListener('click', () => { Object.assign(state, it.set); update(); });
+    b._set = it.set;
+    box.querySelector('.pb').appendChild(b);
+  });
+})();
+function syncPresets(){
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(Object.keys(b._set).every(k => Number(state[k]) === Number(b._set[k])))));
+}
+const _update = update;
+update = function(){ _update(); syncPresets(); };
+/* ---- customer view: hides the controls, keeps the story and the answer ---- */
+function setPresent(on){
+  document.documentElement.classList.toggle('present', on);
+  window.dispatchEvent(new Event('resize'));
+  if(on){ window.scrollTo({top:0}); if(!reduceMotion) animPlayFrom(0); document.getElementById('exitPresent').focus({preventScroll:true}); }
+  else document.getElementById('custView').focus({preventScroll:true});
+}
+document.getElementById('custView').addEventListener('click', () => setPresent(true));
+document.getElementById('exitPresent').addEventListener('click', () => setPresent(false));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.documentElement.classList.contains('present')) setPresent(false); });
 update();
 showWin(winFromHash());
 </script>
