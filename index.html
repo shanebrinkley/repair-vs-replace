@@ -126,7 +126,6 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .hud span{font-weight:500;color:#5a6270}
 .chip3{position:absolute;left:0;top:0;opacity:0;transform:translate(-50%,-50%);padding:5px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap;pointer-events:none}
 .chip3.dark{background:#1d2330}.chip3.warn{background:#c2410c;font-size:11px}
-#scene{display:block;width:100%;height:auto;border-radius:10px}
 .done{margin:6px 0 0;font-size:17px;font-weight:600;text-wrap:balance;min-height:26px}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
 .note.lead{margin:-6px 0 14px}
@@ -306,6 +305,13 @@ html.phone .gapline{font-size:12.5px;margin-bottom:4px}
 }
 html.phone .anim .bar .pills{margin:0}
 html.phone .thermo{top:8px}
+/* v3: where the difference comes from */
+.why{border-collapse:collapse;margin:10px 0 4px;width:100%;max-width:520px;font-size:15px;font-variant-numeric:tabular-nums}
+.why caption{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:0 0 4px}
+.why th{text-align:left;font-weight:500;padding:6px 12px 6px 0;border-top:1px solid var(--line);color:var(--ink)}
+.why th span{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
+.why td{text-align:right;padding:6px 0;border-top:1px solid var(--line);white-space:nowrap;color:var(--ink);vertical-align:top}
+.why tr.tot th,.why tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </style>
 </head>
 <body>
@@ -376,6 +382,7 @@ html.phone .thermo{top:8px}
         <div class="stage">
           <div class="hl" id="aHead"></div>
           <div class="hlsub" id="aSub"></div>
+          <table class="why" id="aWhy" hidden><caption>Where the difference comes from</caption><tbody></tbody></table>
           <button type="button" class="nb primary adjust" id="aAdjust" hidden>Adjust the numbers to match your roof →</button>
           <div class="yearrow">
             <div class="bigyear">Year <b id="aYr">0</b></div>
@@ -399,40 +406,6 @@ html.phone .thermo{top:8px}
               <button type="button" class="ptag prow" id="ptag1" aria-expanded="false"></button>
               <div class="pcap" id="cap1" aria-hidden="true"></div></div>
           </div>
-          <svg id="scene" viewBox="0 0 400 250" role="img" aria-label="Illustration of a house. The roof is patched, leaks, and is eventually replaced as the years pass. The text above describes each step.">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6d2"/><stop offset="1" stop-color="#f0c7a2"/></linearGradient>
-              <clipPath id="roofClip"><polygon points="88,142 136,90 264,90 312,142"/></clipPath>
-            </defs>
-            <rect width="400" height="250" fill="url(#sky)"/>
-            <circle id="sun" r="13" fill="#f6a645" opacity=".9"/>
-            <rect y="220" width="400" height="30" fill="#8a6a45"/>
-            <rect y="214" width="400" height="10" fill="#a4b57c"/>
-            <g id="trees"><polygon points="22,214 40,150 58,214" fill="#6b8e3d"/><polygon points="40,150 58,214 40,214" fill="#557a2f"/><polygon points="344,214 364,140 384,214" fill="#6b8e3d"/><polygon points="364,140 384,214 364,214" fill="#557a2f"/></g>
-            <rect x="112" y="146" width="176" height="70" fill="#e6e1d3"/>
-            <g stroke="#cfc8b8" stroke-width="1"><line x1="112" y1="160" x2="288" y2="160"/><line x1="112" y1="174" x2="288" y2="174"/><line x1="112" y1="188" x2="288" y2="188"/><line x1="112" y1="202" x2="288" y2="202"/></g>
-            <rect x="132" y="164" width="30" height="36" fill="#2d3b57"/><rect x="238" y="164" width="30" height="36" fill="#2d3b57"/><rect x="188" y="172" width="26" height="44" fill="#2d3b57"/>
-            <ellipse id="stain" cx="253" cy="176" rx="12" ry="16" fill="#4f83b0" opacity="0"/>
-            <rect x="230" y="68" width="22" height="36" fill="#c75b2c"/>
-            <polygon id="roof" points="88,142 136,90 264,90 312,142" fill="#8a7468"/>
-            <g id="shingles" clip-path="url(#roofClip)"></g>
-            <g id="cracks" stroke="#2a2220" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0"><polyline points="150,104 160,120 152,138"/><polyline points="244,98 234,116 246,136"/><polyline points="196,100 204,112 198,126"/></g>
-            <g id="patches"></g>
-            <g fill="#2b2b2f"><rect x="160" y="100" width="5" height="13"/><rect x="196" y="97" width="5" height="13"/><rect x="226" y="100" width="5" height="13"/></g>
-            <rect x="84" y="142" width="232" height="6" fill="#d4cdc0"/>
-            <g id="drops" fill="#4f83b0"><circle r="2.4"/><circle r="2.4"/><circle r="2.4"/></g>
-            <g id="ladder" opacity="0"><rect x="294" y="104" width="4" height="116" fill="#9aa3ad"/><rect x="312" y="104" width="4" height="116" fill="#9aa3ad"/><g stroke="#9aa3ad" stroke-width="3"><line x1="298" y1="120" x2="312" y2="120"/><line x1="298" y1="140" x2="312" y2="140"/><line x1="298" y1="160" x2="312" y2="160"/><line x1="298" y1="180" x2="312" y2="180"/><line x1="298" y1="200" x2="312" y2="200"/></g></g>
-            <g id="truck" transform="translate(-160,184)">
-              <rect x="0" y="22" width="130" height="20" rx="4" fill="#26334f"/>
-              <polygon points="0,22 12,6 58,6 70,22" fill="#26334f"/><polygon points="16,10 32,10 32,22 8,22" fill="#aebdd4"/>
-              <rect x="70" y="12" width="60" height="12" fill="#1d2840"/>
-              <circle cx="40" cy="15" r="3.2" fill="#e8742b"/>
-              <circle cx="28" cy="42" r="10" fill="#1c1c1c"/><circle cx="28" cy="42" r="4" fill="#8a8f98"/>
-              <circle cx="102" cy="42" r="10" fill="#1c1c1c"/><circle cx="102" cy="42" r="4" fill="#8a8f98"/>
-            </g>
-            <g id="chip1" opacity="0"><rect x="-44" y="-14" width="88" height="26" rx="13" fill="#1d2330"/><text id="chip1t" text-anchor="middle" y="4" font-size="14" font-weight="700" fill="#fff"></text></g>
-            <g id="chip2" opacity="0"><rect x="-72" y="-13" width="144" height="24" rx="12" fill="#c2410c"/><text id="chip2t" text-anchor="middle" y="4" font-size="12" font-weight="700" fill="#fff"></text></g>
-          </svg>
         </div>
       <details class="numbers" id="numbers">
         <summary>See the numbers</summary>
@@ -455,47 +428,15 @@ html.phone .thermo{top:8px}
 
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="model.js"></script>
 <script>
 let H = 20, E = 20, STORY = {now:[], patch:[]};
-const DEFAULTS = {replaceCost:20000, roofAge:15, roofLife:20, growth:5, repair1:3000, repairInc:500, yearsPer:3, maxRepairs:2, horizon:20, damage:1000, failChance:25, finRoof:1, finRepair:0, apr:8, term:10, down:0};
+const DEFAULTS = Object.assign({}, RVR.DEFAULTS);
 const state = Object.assign({}, DEFAULTS);
+/* the cost model lives in model.js; these names keep the drawing code unchanged */
+const {pmt, roofPrice, buildPaths, cum} = RVR;
+RVR.selfTest();
 
-function pmt(P, aprPct, years){
-  const r = aprPct/100/12, n = years*12;
-  return r === 0 ? P/n : P*r/(1 - Math.pow(1+r, -n));
-}
-function roofPrice(s, t){ return s.replaceCost * Math.pow(1 + s.growth/100, t); }
-function roofsFrom(s, t0, fin){
-  const list = [];
-  list.push({t:t0, amount:roofPrice(s,t0), fin, kind:'roof', label:'Replacement'}); // one replacement per path
-  return list;
-}
-function buildPaths(s){
-  const now = roofsFrom(s, 0, !!s.finRoof);
-  const patch = [];
-  for(let i=0;i<s.maxRepairs;i++){
-    const t = i*s.yearsPer;
-    patch.push({t, amount:s.repair1 + i*s.repairInc, fin:!!s.finRepair, label:'Repair '+(i+1)});
-  }
-  const dmg = s.damage * s.failChance / 100;
-  if(dmg > 0) for(let i=0;i<s.maxRepairs;i++){
-    const t = (i+1)*s.yearsPer;
-    patch.push({t, amount:dmg, fin:false, label:'Water damage, repair '+(i+1)+' fails'});
-  }
-  const tr = s.maxRepairs*s.yearsPer;
-  patch.push(...roofsFrom(s, tr, !!s.finRoof));
-  return {now, patch};
-}
-function cum(list, month, inclusive, s){
-  let y = 0;
-  for(const p of list){
-    const pm = p.t*12;
-    if(month < pm || (!inclusive && month === pm)) continue;
-    if(!p.fin) y += p.amount;
-    else y += p.amount*s.down/100 + pmt(p.amount*(1 - s.down/100), s.apr, s.term) * Math.min(month - pm, s.term*12);
-  }
-  return y;
-}
 function series(list, s){
   const cashMonths = new Set(list.filter(p=>!p.fin || s.down>0).map(p=>p.t*12));
   const pts = [];
@@ -507,11 +448,9 @@ function series(list, s){
   return pts;
 }
 function compute(s){
-  const {now, patch} = buildPaths(s);
-  // one roof per path; the comparison ends at the last payment on either path
-  E = Math.max(1, ...[...now, ...patch].map(p => p.t + (p.fin ? s.term : 0)));
-  const totNow = cum(now, E*12, true, s), totPatch = cum(patch, E*12, true, s);
-  return {now, patch, totNow, totPatch, extended: false};
+  const r = RVR.compute(s);
+  E = r.E; // the comparison ends at the last payment on either path
+  return r;
 }
 
 const money = v => '$' + Math.round(v).toLocaleString('en-US');
@@ -904,15 +843,30 @@ function update3D(T, P, dt){
   place(document.getElementById('chipA' + T.n), P.workerX*0.4, 5.6 + P.chipRise*0.6, 1.2, P.chipAlpha, P.chipText);
   place(document.getElementById('chipB' + T.n), 2.7, 0.9 + P.chipRise*0.5, 3.4, P.chip2Alpha, P.chip2Text);
 }
+function whyRows(){
+  const b = RVR.breakdown(state), $w = document.getElementById('aWhy');
+  const parts = [
+    ['Repairs', b.repairs, state.maxRepairs + ' repair' + (state.maxRepairs === 1 ? '' : 's') + ' on the repair path'],
+    ['Expected water damage', b.damage, state.failChance + '% chance of ' + money(state.damage) + ' each time a repair wears out'],
+    ['Higher roof price from waiting', b.priceUp, b.waitYears + ' years at ' + state.growth + '% a year'],
+    [b.interest >= 0 ? 'Extra loan interest' : 'Less loan interest', b.interest, state.finRoof ? 'on the bigger, later roof loan' : 'roof paid in cash']
+  ].filter(x => Math.abs(x[1]) >= 0.5);
+  // round so the rows add up to the total shown
+  const tot = Math.round(b.diff); let acc = 0;
+  const rows = parts.map((x, i) => { const v = i === parts.length - 1 ? tot - acc : Math.round(x[1]); acc += v; return [x[0], v, x[2]]; });
+  const sg = v => (v < 0 ? '−' : '+') + money(Math.abs(v));
+  const head = tot >= 0 ? 'Extra cost of the repair path' : 'Extra cost of replacing now';
+  const h = rows.map(x => '<tr><th scope="row">' + x[0] + '<span>' + x[2] + '</span></th><td>' + sg(tot >= 0 ? x[1] : -x[1]) + '</td></tr>').join('') +
+    '<tr class="tot"><th scope="row">' + head + '</th><td>' + money(Math.abs(tot)) + '</td></tr>';
+  const tb = $w.tBodies[0]; if(tb.dataset.v !== h){ tb.dataset.v = h; tb.innerHTML = h; }
+}
 function verdictSub(){
-  const rp = A.r.patch.find(x => x.kind === 'roof');
-  const up = rp && rp.t > 0 && rp.amount > state.replaceCost + 0.5 ? ' Waiting ' + rp.t + ' years adds <span class="up">' + waitUp(rp.amount, rp.t) + '</span> to the roof price ' + waitWhy(rp.t) + '.' : '';
-  return 'Repair path ' + money(A.r.totPatch) + ', replace now ' + money(A.r.totNow) + '.' + up + ' No credit is given for the repair path\'s newer roof.';
+  return 'Repair path ' + money(A.r.totPatch) + ', replace now ' + money(A.r.totNow) + '. No credit is given for the repair path\'s newer roof.';
 }
 function drawScene(){
   const $ = id => document.getElementById(id), act = A.act, on = act === 0;
   document.querySelector('.yearrow').style.display = on ? 'flex' : 'none';
-  $('scene').style.display = 'none'; $('duo').style.display = 'grid'; if(!on){ $('aScrub').style.display = 'none'; $('aGap').style.display = 'none'; }
+  $('duo').style.display = 'grid'; if(!on){ $('aScrub').style.display = 'none'; $('aGap').style.display = 'none'; }
   const head = $('aHead'), sub = $('aSub'), C = A.callout, holding = !!(on && A.hold > 0 && C), el = holding ? A.holdTotal - A.hold : 0;
   const hlAlpha = holding ? Math.min(1, el/0.2) * Math.min(1, A.hold/0.6) : 1;
   const hl = t => t.replace(/\$[\d,]+/g, m => '<em>' + m + '</em>');
@@ -924,6 +878,7 @@ function drawScene(){
   }
   init3D();
   const info = actInfo(), cur = on ? A.cur : E, L = state.roofLife, cap = Math.max(A.r.totNow, A.r.totPatch, 1);
+  { const showWhy = (!on && act !== 2) || (on && cur >= E - 1e-9 && !holding); const w = $('aWhy'); if(showWhy) whyRows(); if(w.hidden === showWhy) w.hidden = !showWhy; }
   const evsAll = [sceneEvents(0), sceneEvents(1)], NAMES = ['Repair, then replace', 'Replace now'], SHORT = ['Repair path', 'Replace now'];
   const allT = stopTimes(), nx = allT.find(t => t > A.shownT + 1e-9);
   const dN = Math.round(A.r.totPatch - A.r.totNow);
@@ -1071,11 +1026,6 @@ function animStop(){ A.playing = false; cancelAnimationFrame(A.raf); }
 function animPlayFrom(n){ animStop(); startAct(n); A.playing = true; A.last = performance.now(); A.raf = requestAnimationFrame(animTick); drawAnim(); }
 function setupAnim(r, ymax, colNow, colPatch, grid, tick){
   animStop();
-  const shg = document.getElementById('shingles');
-  if(shg && !shg.children.length){ let sd = 7, h = '';
-    for(let y = 94; y < 142; y += 8) h += '<line x1="80" y1="' + y + '" x2="320" y2="' + y + '" stroke="#000" stroke-opacity=".16" stroke-width="1"/>';
-    for(let i = 0; i < 70; i++){ sd = (sd*9301 + 49297) % 233280; const x = 88 + (sd/233280)*220; sd = (sd*9301 + 49297) % 233280; const y = 92 + Math.floor((sd/233280)*6)*8; h += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="12" height="7" fill="#000" fill-opacity="' + (0.06 + (i%4)*0.03) + '"/>'; }
-    shg.innerHTML = h; }
   A.r = r; A.ymax = ymax; A.cols = {now:colNow, patch:colPatch, nowT:css('--replace-text')};
   A.ser = {now:series(r.now, state), patch:series(r.patch, state)};
   A.cross = null; { const N = Math.round(E*12); let last = -1; const d = m => cum(r.patch, m, true, state) - cum(r.now, m, true, state);
