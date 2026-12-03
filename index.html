@@ -319,13 +319,17 @@ html.phone .thermo{top:8px}
 .presets button span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .presets button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .presets button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* v6: one "Skip to the answer" control replaces Restart / Side by side / End of life / Verdict */
+.pills .skip{font-weight:600;background:var(--surface);border-color:var(--ink);min-height:44px;padding:6px 14px}
+.pills .skip[aria-current=true]{display:none}
+.lifebtn{margin:8px 0 4px}.lifebtn .nb[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 /* v2: on phones drop the speed toggle so the controls stay on one row */
 @media (max-width:699px){#aSpeed{display:none}}
 html.phone #aSpeed{display:none}
 /* v2: customer view hides the controls and leaves the story */
 .exitp{display:none}
 html.present .exitp{display:block;position:fixed;top:10px;right:10px;z-index:30;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-html.present h1,html.present .proto,html.present .steps,html.present #recap,html.present #numbers,html.present .wnav,html.present #aAdjust,html.present .anim .bar .pills,html.present #aSpeed,html.present #h3w,html.present #custView{display:none!important}
+html.present h1,html.present .proto,html.present .steps,html.present #recap,html.present #numbers,html.present .wnav,html.present #aAdjust,html.present #aSpeed,html.present #h3w,html.present #custView{display:none!important}
 html.present .wrap{padding-top:60px}
 html.present #animCard{border:0;background:transparent;padding:0}
 html.present .hl{font-size:clamp(26px,3vw + 12px,46px)}
@@ -437,12 +441,11 @@ html.present .hlsub{font-size:16px}
       <button type="button" class="recap" id="recap" aria-label="Change these numbers"><span id="recapT"></span><span class="rc">Change ›</span></button>
       <div class="bar">
         <button type="button" class="play" id="aPlay">Play</button>
-        <button type="button" id="aRestart">Restart</button>
         <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
         <button type="button" id="custView" title="Hide the controls and show only the story and the answer">⛶ Customer view</button>
         <div class="yr" id="aYearBox" hidden></div>
-        <div class="pills" role="group" aria-label="Views">
-          <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
+        <div class="pills">
+          <button type="button" class="skip" data-act="3">Skip to the answer ›</button>
         </div>
       </div>
         <div class="stage">
@@ -491,6 +494,7 @@ html.present .hlsub{font-size:16px}
         <div class="chartbox" style="height:300px"><canvas id="animChart" role="img" aria-label="Chart of total spent on each path as the years pass."></canvas></div>
         <p class="done" id="aNote"></p>
         <p class="note" id="chartNote"></p>
+        <p class="lifebtn"><button type="button" class="nb" data-act="2">Show how long each roof lasts</button></p>
         <h3 class="subh">Patch path schedule</h3>
         <table class="sched"><thead><tr><th>Purchase</th><th>Year</th><th>Price</th></tr></thead><tbody id="sched"></tbody></table>
         <p class="note">Damage is paid in cash when a repair runs out. No credit is given for roof life left at the end of the timeline.</p>
@@ -1094,7 +1098,7 @@ function drawAnim(){
     note.textContent = '';
   }
   drawScene();
-  document.querySelectorAll('.pills button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
+  document.querySelectorAll('[data-act]').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.act) === A.act)));
   document.getElementById('aPlay').textContent = A.playing ? 'Pause' : (A.act === 3 ? 'Replay' : 'Play');
   const adj = document.getElementById('aAdjust'); if(adj) adj.hidden = !(A.act === 3 && !A.playing);
   const sc = document.getElementById('sumCard'); if(sc) sc.hidden = !(A.act === 3 && !A.playing);
@@ -1178,12 +1182,11 @@ document.getElementById('aPlay').addEventListener('click', ()=>{
   if(A.act === 3) startAct(0);
   A.playing = true; A.last = performance.now(); A.raf = requestAnimationFrame(animTick); drawAnim();
 });
-document.getElementById('aRestart').addEventListener('click', ()=> animPlayFrom(0));
 [0,1].forEach(p => document.getElementById('ptag' + p).addEventListener('click', e => {
   if(e.target.closest('[data-chg]')){ location.hash = '#1'; setTimeout(() => document.getElementById('replaceCost').focus({preventScroll:true}), 260); return; }
   A.tagOpen[p] = !A.tagOpen[p]; drawScene();
 }));
-document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); return; } if(n === 2){ const nb = document.getElementById('numbers'); nb.open = true; nb.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); } animPlayFrom(n); }));
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); return; } if(n === 2){ const nb = document.getElementById('numbers'); nb.open = true; nb.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); } animPlayFrom(n); }));
 document.getElementById('aScrub').addEventListener('input', e => {
   animStop(); if(A.act !== 0) startAct(0); const x = Math.min(E, Math.max(0, Number(e.target.value)));
   const ts = stopTimes().filter(t => t <= x + 1e-9);
@@ -1295,6 +1298,8 @@ function showWin(n){
   if(n === 3){ if(reduceMotion){ animStop(); startAct(3); drawAnim(); } else animPlayFrom(0); }
   else if(prev === 3){ animStop(); startAct(3); drawAnim(); }
   if(prev) document.getElementById('h' + n + 'w').focus({preventScroll:true});
+  // phones: bring the controls and both paths into view so nothing plays off-screen
+  if(n === 3 && innerWidth < 700) requestAnimationFrame(() => { const b = document.querySelector('#animCard .bar'); window.scrollTo({top: Math.max(0, b.getBoundingClientRect().top + scrollY - 8), behavior:'auto'}); });
 }
 const goWin = n => { if('#' + n !== location.hash) location.hash = '#' + n; else showWin(n); };
 document.getElementById('quickPlay').addEventListener('click', () => { Object.assign(state, DEFAULTS); update(); goWin(3); });
