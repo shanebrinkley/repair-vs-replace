@@ -130,6 +130,29 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 #scene{display:block;width:100%;height:auto;border-radius:10px}
 .done{margin:6px 0 0;font-size:17px;font-weight:600;text-wrap:balance;min-height:26px}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note.lead{margin:-6px 0 14px}
+.ph{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:12px;letter-spacing:0;margin-right:8px;vertical-align:1px}
+.groups.three{grid-template-columns:1fr;gap:0 28px}@media (min-width:760px){.groups.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.groups.agrp{gap:12px 20px;align-items:start}@media (min-width:1000px){.groups.agrp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grp{border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.grp>summary,.numbers>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;padding:10px 0;font-weight:600;font-size:15px}
+.grp>summary::-webkit-details-marker,.numbers>summary::-webkit-details-marker{display:none}
+.grp>summary::before,.numbers>summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;align-self:center}
+.grp[open]>summary::before,.numbers[open]>summary::before{transform:rotate(45deg)}
+.grp>summary:focus-visible,.numbers>summary:focus-visible,.ptag:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gs{margin-left:auto;font-weight:400;font-size:13px;color:var(--muted);text-align:right}
+.grp[open] .gs{display:none}
+.strip{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--soft);border-left:4px solid var(--replace)}
+.strip .verdict{font-size:18px;margin:0}
+.strip .verdict small{font-size:13px;margin-top:2px}
+.numbers{margin-top:14px;border-top:1px solid var(--line)}
+.numbers>summary{font-size:16px}
+.subh{font-size:15px;font-weight:600;margin:22px 0 4px}
+#animCard button.ptag{font:inherit;font-size:10px;line-height:1.2;border:0;padding:4px 7px;border-radius:9px;background:rgba(29,35,48,.88);color:#fff;font-weight:500;cursor:pointer;text-align:left;transition:max-width .15s}
+#animCard button#ptag0{text-align:right}
+#animCard button.ptag[aria-expanded=true]{max-width:150px;background:rgba(29,35,48,.95)}
+.ptag .pd{display:block;font-size:10.5px;font-weight:400;margin-top:3px;opacity:.95}
+.ptag .chg{display:inline-block;margin-top:4px;text-decoration:underline;font-weight:600}
 </style>
 </head>
 <body>
@@ -139,93 +162,60 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   <div class="proto">Prototype. All numbers are example values, not real pricing.</div>
 
   <div class="stack">
-      <section class="card">
-        <h2 class="step">Step 1: What a new roof costs, and how fast that price rises</h2>
-        <p class="note" style="margin:-6px 0 14px">Start with today's price. Then agree on how much it rises each year. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</p>
-        <div class="groups two">
-          <div class="group">
+    <section class="card" id="phase1">
+      <h2 class="step"><span class="ph">1</span>Your roof</h2>
+      <p class="note lead">Three numbers matter most: what a new roof costs today, how fast that price rises, and how old your roof is. Roofing prices have been climbing about 4% to 6% a year, so 5% is the starting point.</p>
+      <div class="groups three">
         <div class="row"><label for="replaceCost">Cost to replace today <output id="o_replaceCost"></output></label><input type="range" id="replaceCost" min="5000" max="60000" step="500"><div class="fl" id="f_replaceCost"></div></div>
         <div class="row"><label for="growth">Yearly roofing price increase <output id="o_growth"></output></label><input type="range" id="growth" min="0" max="12" step="0.25"><div class="fl" id="f_growth"></div></div>
-          </div>
-          <div class="group">
-          </div>
-        </div>
-        <p class="note" id="priceNote" style="margin:4px 0 8px;color:var(--ink);font-weight:500"></p>
-        <div class="chartbox" style="height:240px"><canvas id="priceChart" role="img" aria-label="Dot chart of the price of a new roof in each year, rising at the chosen annual increase."></canvas></div>
-      </section>
-
-    <section class="card inputs">
-      <h2 class="step">Step 2: Everything else you can change</h2>
-      <p class="note" style="margin:-6px 0 14px">Roof lifespan, repairs and how you pay. The rest of the page updates as you change these.</p>
-      <div class="groups">
-      <div class="group">
-        <h2>Roof life</h2>
         <div class="row"><label for="roofAge">Age of your current roof <output id="o_roofAge"></output></label><input type="range" id="roofAge" min="0" max="40" step="1"><div class="fl" id="f_roofAge"></div></div>
-        <div class="row"><label for="roofLife">New roof lifespan <output id="o_roofLife"></output></label><input type="range" id="roofLife" min="5" max="30" step="1"><div class="fl" id="f_roofLife"></div></div>
       </div>
-      <div class="group">
-        <h2>Repairs</h2>
-        <div class="row"><label for="repair1">Cost of first repair <output id="o_repair1"></output></label><input type="range" id="repair1" min="500" max="8000" step="100"><div class="fl" id="f_repair1"></div></div>
-        <div class="row"><label for="repairInc">Added cost per later repair <output id="o_repairInc"></output></label><input type="range" id="repairInc" min="0" max="1000" step="50"><div class="fl" id="f_repairInc"></div></div>
-        <div class="row"><label for="yearsPer">Years each repair buys <output id="o_yearsPer"></output></label><input type="range" id="yearsPer" min="1" max="8" step="1"><div class="fl" id="f_yearsPer"></div></div>
-        <div class="row"><label for="maxRepairs">Repairs before replacing <output id="o_maxRepairs"></output></label><input type="range" id="maxRepairs" min="0" max="6" step="1"><div class="fl" id="f_maxRepairs"></div></div>
-        <div class="row"><label for="damage">Water damage if a repair fails <output id="o_damage"></output></label><input type="range" id="damage" min="0" max="10000" step="250"><div class="fl" id="f_damage"></div></div>
-        <div class="row"><label for="failChance">Chance a repair fails <output id="o_failChance"></output></label><input type="range" id="failChance" min="0" max="100" step="5"><div class="fl" id="f_failChance"></div></div>
-      </div>
-      <div class="group">
-        <h2>Paying</h2>
-        <div class="row"><label id="lbl_roof">Replacement roof (both paths)</label><div class="seg" role="group" aria-labelledby="lbl_roof"><button type="button" data-k="finRoof" data-v="0">Cash</button><button type="button" data-k="finRoof" data-v="1">Finance</button></div></div>
-        <div class="row"><label id="lbl_rep">Repairs</label><div class="seg" role="group" aria-labelledby="lbl_rep"><button type="button" data-k="finRepair" data-v="0">Cash</button><button type="button" data-k="finRepair" data-v="1">Finance</button></div></div>
-        <div class="row"><label for="apr">Interest rate <output id="o_apr"></output></label><input type="range" id="apr" min="1" max="20" step="0.5"><div class="fl" id="f_apr"></div><p class="note" style="margin-top:6px">Home equity loans average about 8.7%. Unsecured loans often cost 10% to 15% or more.</p></div>
-        <div class="row"><label for="term">Loan term <output id="o_term"></output></label><input type="range" id="term" min="2" max="20" step="1"></div>
-        <div class="row"><label for="down">Cash down on financed purchases <output id="o_down"></output></label><input type="range" id="down" min="0" max="50" step="5"></div>
-      </div>
-      </div>
-      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button><button type="button" class="reset replay" id="replay">Replay with these numbers ▶</button></div>
+      <p class="note" id="priceNote" style="margin:4px 0 8px;color:var(--ink);font-weight:500"></p>
+      <div class="chartbox" style="height:220px"><canvas id="priceChart" role="img" aria-label="Dot chart of the price of a new roof in each year, rising at the chosen annual increase."></canvas></div>
     </section>
 
-      <section class="card">
-        <h2 class="step">Step 3: How each path plays out</h2>
-        <div class="story">
-          <div><h3 class="r">Replace now</h3><ol id="storyNow"></ol></div>
-          <div><h3 class="p">Patch, then replace</h3><ol id="storyPatch"></ol></div>
-        </div>
-      </section>
+    <section class="card inputs" id="phase2">
+      <h2 class="step"><span class="ph">2</span>Your assumptions</h2>
+      <p class="note lead">How long a roof lasts, what repairs cost and how you pay. Open a group to change it; the result below updates as you go.</p>
+      <div class="groups agrp">
+        <details class="grp" open>
+          <summary><span class="gt">Roof life</span><span class="gs" id="s_life"></span></summary>
+          <div class="row"><label for="roofLife">New roof lifespan <output id="o_roofLife"></output></label><input type="range" id="roofLife" min="5" max="30" step="1"><div class="fl" id="f_roofLife"></div></div>
+        </details>
+        <details class="grp" open>
+          <summary><span class="gt">Repairs</span><span class="gs" id="s_rep"></span></summary>
+          <div class="row"><label for="repair1">Cost of first repair <output id="o_repair1"></output></label><input type="range" id="repair1" min="500" max="8000" step="100"><div class="fl" id="f_repair1"></div></div>
+          <div class="row"><label for="repairInc">Added cost per later repair <output id="o_repairInc"></output></label><input type="range" id="repairInc" min="0" max="1000" step="50"><div class="fl" id="f_repairInc"></div></div>
+          <div class="row"><label for="yearsPer">Years each repair buys <output id="o_yearsPer"></output></label><input type="range" id="yearsPer" min="1" max="8" step="1"><div class="fl" id="f_yearsPer"></div></div>
+          <div class="row"><label for="maxRepairs">Repairs before replacing <output id="o_maxRepairs"></output></label><input type="range" id="maxRepairs" min="0" max="6" step="1"><div class="fl" id="f_maxRepairs"></div></div>
+          <div class="row"><label for="damage">Water damage if a repair fails <output id="o_damage"></output></label><input type="range" id="damage" min="0" max="10000" step="250"><div class="fl" id="f_damage"></div></div>
+          <div class="row"><label for="failChance">Chance a repair fails <output id="o_failChance"></output></label><input type="range" id="failChance" min="0" max="100" step="5"><div class="fl" id="f_failChance"></div></div>
+        </details>
+        <details class="grp" open>
+          <summary><span class="gt">Paying</span><span class="gs" id="s_pay"></span></summary>
+          <div class="row"><label id="lbl_roof">Replacement roof (both paths)</label><div class="seg" role="group" aria-labelledby="lbl_roof"><button type="button" data-k="finRoof" data-v="0">Cash</button><button type="button" data-k="finRoof" data-v="1">Finance</button></div></div>
+          <div class="row"><label id="lbl_rep">Repairs</label><div class="seg" role="group" aria-labelledby="lbl_rep"><button type="button" data-k="finRepair" data-v="0">Cash</button><button type="button" data-k="finRepair" data-v="1">Finance</button></div></div>
+          <div class="row"><label for="apr">Interest rate <output id="o_apr"></output></label><input type="range" id="apr" min="1" max="20" step="0.5"><div class="fl" id="f_apr"></div><p class="note" style="margin-top:6px">Home equity loans average about 8.7%. Unsecured loans often cost 10% to 15% or more.</p></div>
+          <div class="row"><label for="term">Loan term <output id="o_term"></output></label><input type="range" id="term" min="2" max="20" step="1"></div>
+          <div class="row"><label for="down">Cash down on financed purchases <output id="o_down"></output></label><input type="range" id="down" min="0" max="50" step="5"></div>
+        </details>
+      </div>
+      <div class="strip" aria-live="polite"><p class="verdict" id="verdict"></p></div>
+      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button><button type="button" class="reset replay" id="replay">Watch it play out ▶</button></div>
+    </section>
 
-      <section class="card" aria-live="polite">
-        <h2 class="step">Step 4: The two paths compared</h2>
-        <p class="verdict" id="verdict"></p>
-        <div class="tiles">
-          <div class="tile r"><div class="k">Replace now, total through year <span class="hy">20</span></div><div class="v" id="tNow"></div></div>
-          <div class="tile p"><div class="k">Patch, then replace, total through year <span class="hy">20</span></div><div class="v" id="tPatch"></div></div>
-          <div class="tile"><div class="k">Difference</div><div class="v" id="tDiff"></div></div>
-        </div>
-        <div class="legend">
-          <span><i style="border-color:var(--replace)"></i>Replace now</span>
-          <span><i style="border-color:var(--patch)"></i>Patch, then replace</span>
-        </div>
-        <div class="chartbox"><canvas id="chart" role="img" aria-label="Line chart of cumulative cost over the chosen timeline for replacing now and for patching then replacing."></canvas></div>
-        <p class="note" id="chartNote"></p>
-      </section>
-
-      <section class="card">
-        <h2 class="step">Step 5: Patch path schedule</h2>
-        <table class="sched"><thead><tr><th>Purchase</th><th>Year</th><th>Price</th></tr></thead><tbody id="sched"></tbody></table>
-        <p class="note">Damage is paid in cash when a repair runs out. No credit is given for roof life left at the end of the timeline.</p>
-      </section>
-
-      <section class="card anim" id="animCard">
-        <h2 class="step">Step 6: Watch it play out</h2>
-        <p class="note" style="margin:-6px 0 12px">Press Play. The years fast-forward and pause at every repair and replacement so you can see what happens and what it costs.</p>
-        <div class="pills" role="group" aria-label="Sections">
-          <button type="button" data-act="0">1 Side by side</button><button type="button" data-act="2">2 End of life</button><button type="button" data-act="3">3 Verdict</button>
-        </div>
-        <div class="bar">
-          <button type="button" class="play" id="aPlay">Play</button>
-          <button type="button" id="aRestart">Restart</button>
-          <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
-          <div class="yr" id="aYearBox"></div>
-        </div>
+    <section class="card anim" id="animCard">
+      <h2 class="step"><span class="ph">3</span>Watch it play out</h2>
+      <p class="note lead">Press Play. The years fast-forward and pause at every repair and replacement so you can see what happens and what it costs. Tap a roof price tag to see where it comes from.</p>
+      <div class="pills" role="group" aria-label="Views">
+        <button type="button" data-act="0">Side by side</button><button type="button" data-act="2">End of life</button><button type="button" data-act="3">Verdict</button>
+      </div>
+      <div class="bar">
+        <button type="button" class="play" id="aPlay">Play</button>
+        <button type="button" id="aRestart">Restart</button>
+        <button type="button" id="aSpeed" aria-label="Playback speed">1x</button>
+        <div class="yr" id="aYearBox"></div>
+      </div>
         <div class="stage">
           <div class="hl" id="aHead"></div>
           <div class="hlsub" id="aSub"></div>
@@ -240,13 +230,13 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
             <div class="pane"><div class="ptitle" id="ptitle0">Repair, then replace</div>
               <div class="stage3d" id="stage3d0"><canvas id="three0" aria-hidden="true"></canvas>
                 <div class="thermo" aria-hidden="true"><i id="th0"></i></div><div class="tmark" id="tm0"></div>
-                <div class="hud hl-l" id="hudSpent0"></div><div class="ptag" id="ptag0"></div>
+                <div class="hud hl-l" id="hudSpent0"></div><button type="button" class="ptag" id="ptag0" aria-expanded="false"></button>
                 <div class="chip3 dark" id="chipA0"></div><div class="chip3 warn" id="chipB0"></div></div>
               <div class="pcap" id="cap0" aria-hidden="true"></div></div>
             <div class="pane"><div class="ptitle" id="ptitle1">Replace now</div>
               <div class="stage3d" id="stage3d1"><canvas id="three1" aria-hidden="true"></canvas>
                 <div class="thermo" aria-hidden="true"><i id="th1"></i></div><div class="tmark" id="tm1"></div>
-                <div class="hud hl-l" id="hudSpent1"></div><div class="ptag" id="ptag1"></div>
+                <div class="hud hl-l" id="hudSpent1"></div><button type="button" class="ptag" id="ptag1" aria-expanded="false"></button>
                 <div class="chip3 dark" id="chipA1"></div><div class="chip3 warn" id="chipB1"></div></div>
               <div class="pcap" id="cap1" aria-hidden="true"></div></div>
           </div>
@@ -285,11 +275,18 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
             <g id="chip2" opacity="0"><rect x="-72" y="-13" width="144" height="24" rx="12" fill="#c2410c"/><text id="chip2t" text-anchor="middle" y="4" font-size="12" font-weight="700" fill="#fff"></text></g>
           </svg>
         </div>
+      <details class="numbers" id="numbers">
+        <summary>See the numbers</summary>
         <p class="spent" id="aSpent"></p>
         <div class="chartbox" style="height:300px"><canvas id="animChart" role="img" aria-label="Chart of total spent on each path as the years pass."></canvas></div>
         <p class="done" id="aNote"></p>
-        <div class="sr" id="aLive" aria-live="polite"></div>
-      </section>
+        <p class="note" id="chartNote"></p>
+        <h3 class="subh">Patch path schedule</h3>
+        <table class="sched"><thead><tr><th>Purchase</th><th>Year</th><th>Price</th></tr></thead><tbody id="sched"></tbody></table>
+        <p class="note">Damage is paid in cash when a repair runs out. No credit is given for roof life left at the end of the timeline.</p>
+      </details>
+      <div class="sr" id="aLive" aria-live="polite"></div>
+    </section>
   </div>
 </div>
 
@@ -423,8 +420,8 @@ function stories(s, r){
   pt.push('<li class="tot"><b>Total</b><span>' + money(r.totPatch) + ' through year ' + E + '</span></li>');
   const parseEv = arr => arr.map(h=>{const m=h.match(/<li><b>Year ([\d.]+)<\/b><span>([\s\S]*?)<\/span><\/li>/); return m ? {t:parseFloat(m[1]), html:m[2]} : null;}).filter(Boolean);
   STORY = {now:parseEv(now), patch:parseEv(pt)};
-  document.getElementById('storyNow').innerHTML = now.join('');
-  document.getElementById('storyPatch').innerHTML = pt.join('');
+  const sN = document.getElementById('storyNow'), sP = document.getElementById('storyPatch');
+  if(sN) sN.innerHTML = now.join(''); if(sP) sP.innerHTML = pt.join('');
 }
 let chart, priceChart;
 function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -435,15 +432,13 @@ function render(){
   const diff = r.totPatch - r.totNow;
   const verdict = document.getElementById('verdict');
   if(Math.abs(diff) < 250){
-    verdict.innerHTML = 'The two paths cost about the same through year '+E+'.<small>The difference is under $250, so other factors should decide.</small>';
+    verdict.innerHTML = 'The two paths cost about the same through year '+E+'.';
   } else if(diff > 0){
-    verdict.innerHTML = 'Replacing now costs ' + money(diff) + ' less through year '+E+'.<small>Patching first saves money early but costs more in total with these assumptions.</small>';
+    verdict.innerHTML = 'Replace now saves ' + money(diff) + ' through year '+E+'.';
   } else {
-    verdict.innerHTML = 'Patching first costs ' + money(-diff) + ' less through year '+E+'.<small>With these assumptions, putting off the replacement comes out cheaper.</small>';
+    verdict.innerHTML = 'Patching first saves ' + money(-diff) + ' through year '+E+'.';
   }
-  document.getElementById('tNow').textContent = money(r.totNow);
-  document.getElementById('tPatch').textContent = money(r.totPatch);
-  document.getElementById('tDiff').textContent = (diff>=0?'+':'-') + money(Math.abs(diff));
+  verdict.innerHTML += '<small>Repair path ' + money(r.totPatch) + ' · Replace now ' + money(r.totNow) + '</small>';
   document.getElementById('chartNote').textContent = 'Each path buys one replacement roof. The comparison ends at the last payment on either path (year ' + E + '). No credit is given for roof life left.';
 
   stories(state, r);
@@ -457,35 +452,9 @@ function render(){
   });
 
   const colNow = css('--replace'), colPatch = css('--patch'), grid = css('--line'), tick = css('--muted');
-  const dNow = series(r.now, state), dPatch = series(r.patch, state);
   const top = Math.max(r.totNow, r.totPatch);
   const step = top > 60000 ? 10000 : top > 25000 ? 5000 : 2500;
   const ymax = Math.ceil(top*1.08/step)*step;
-  const ds = [
-    {label:'Replace now', data:dNow, borderColor:colNow, backgroundColor:colNow, borderWidth:2.5, pointRadius:0, tension:0},
-    {label:'Patch, then replace', data:dPatch, borderColor:colPatch, backgroundColor:colPatch, borderWidth:2.5, pointRadius:0, tension:0, borderDash:[]},
-    {label:'Replace now: last payment', data:dNow.slice(-1), showLine:false, clip:false, borderColor:colNow, backgroundColor:colNow, pointRadius:6, pointHoverRadius:8},
-    {label:'Patch, then replace: last payment', data:dPatch.slice(-1), showLine:false, clip:false, borderColor:colPatch, backgroundColor:colPatch, pointRadius:6, pointHoverRadius:8}
-  ];
-  if(!chart){
-    chart = new Chart(document.getElementById('chart'), {
-      type:'line', data:{datasets:ds},
-      options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'nearest', intersect:false},
-        plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)+' by year '+(Math.round(c.parsed.x*10)/10)}}},
-        scales:{
-          x:{type:'linear', min:0, max:E, ticks:{stepSize:E>24?5:2, color:tick}, grid:{display:false}, border:{color:grid}, title:{display:true, text:'Years from today', color:tick}},
-          y:{min:0, max:ymax, ticks:{color:tick, stepSize:step, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}, title:{display:true, text:'Total spent', color:tick}}
-        }}
-    });
-  } else {
-    chart.data.datasets = ds;
-    chart.options.scales.x.max = E; chart.options.scales.x.ticks.stepSize = E>24?5:2;
-    chart.options.scales.y.max = ymax; chart.options.scales.y.ticks.stepSize = step;
-    chart.options.scales.x.ticks.color = tick; chart.options.scales.y.ticks.color = tick;
-    chart.options.scales.x.title.color = tick; chart.options.scales.y.title.color = tick;
-    chart.options.scales.y.grid.color = grid; chart.options.scales.x.border.color = grid;
-    chart.update();
-  }
   // roof price chart
   const pr = [], g = state.growth/100;
   for(let t=0;t<=H;t++) pr.push({x:t, y:Math.round(state.replaceCost*Math.pow(1+g,t))});
@@ -499,7 +468,7 @@ function render(){
         plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>money(c.parsed.y)+' in year '+c.parsed.x}}},
         scales:{
           x:{type:'linear', min:0, max:H, ticks:{stepSize:H>24?5:2, color:tick}, grid:{display:false}, border:{color:grid}, title:{display:true, text:'Years from today', color:tick}},
-          y:{min:0, max:pTop, ticks:{color:tick, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}, title:{display:true, text:'Price of a new roof', color:tick}}
+          y:{min:0, max:pTop, ticks:{color:tick, callback:v=>'$'+(v/1000)+'k'}, grid:{color:grid}, border:{display:false}}
         }}
     });
   } else {
@@ -507,7 +476,7 @@ function render(){
     priceChart.options.scales.x.max = H; priceChart.options.scales.x.ticks.stepSize = H>24?5:2;
     priceChart.options.scales.y.max = pTop;
     priceChart.options.scales.x.ticks.color = tick; priceChart.options.scales.y.ticks.color = tick;
-    priceChart.options.scales.x.title.color = tick; priceChart.options.scales.y.title.color = tick;
+    priceChart.options.scales.x.title.color = tick;
     priceChart.options.scales.y.grid.color = grid; priceChart.options.scales.x.border.color = grid;
     priceChart.update();
   }
@@ -515,7 +484,7 @@ function render(){
 }
 
 /* ---- Step 6: animation. Plain JS, no network or AI calls ---- */
-const A = {act:3, cur:0, playing:false, speed:1, hold:0, holdTotal:1, gap:0, shownT:-1, last:0, raf:0, callout:null, r:null, ser:{}, chart:null, X:20, tr:0, ymax:0, cols:{}};
+const A = {tagOpen:[false,false], act:3, cur:0, playing:false, speed:1, hold:0, holdTotal:1, gap:0, shownT:-1, last:0, raf:0, callout:null, r:null, ser:{}, chart:null, X:20, tr:0, ymax:0, cols:{}};
 const endYear = (list) => Math.min(E, Math.max(0, ...list.map(p => p.t + (p.fin ? state.term : 0))));
 const plain = h => h.replace(/<[^>]+>/g, '');
 const rgba = (hex, a) => { const h = hex.replace('#',''); const n = parseInt(h.length===3 ? h.split('').map(c=>c+c).join('') : h, 16); return 'rgba(' + (n>>16&255) + ',' + (n>>8&255) + ',' + (n&255) + ',' + a + ')'; };
@@ -675,7 +644,7 @@ function make3D(n){
     // diorama base
     const dirt = M(0x8a6a45), grass = M(0xa4b57c);
     const base = new THREE.Mesh(new THREE.BoxGeometry(26, 1, 20), [dirt, dirt, grass, dirt, dirt, dirt]); base.position.y = -0.5; base.receiveShadow = true; scene.add(base);
-    const drive = new THREE.Mesh(new THREE.PlaneGeometry(13, 3.2), M(0xcfc8bb)); drive.rotation.x = -Math.PI/2; drive.position.set(-6, 0.02, 5.6); drive.receiveShadow = true; scene.add(drive);
+    const drive = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), M(0xcfc8bb)); drive.rotation.x = -Math.PI/2; drive.position.set(-7.5, 0.02, 5.6); drive.receiveShadow = true; scene.add(drive);
     // textures
     const cvs = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
     let seed = 5; const rnd = () => (seed = (seed*9301 + 49297) % 233280) / 233280;
@@ -696,41 +665,11 @@ function make3D(n){
     const front = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.18, 4.0), roofMat); front.position.set(0, 4.25, 1.55); front.rotation.x = th; front.castShadow = front.receiveShadow = true; house.add(front);
     const back = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.18, 4.0), roofMat); back.position.set(0, 4.25, -1.55); back.rotation.x = -th; back.castShadow = back.receiveShadow = true; house.add(back);
     box(house, 1.0, 2.4, 1.0, 0xc75b2c, 2.7, 5.3, -0.7);
-    // roof edge details: ridge cap, chimney cap, fascia, gutters, downspouts
-    box(house, 1.2, 0.12, 1.2, 0x3a3a40, 2.7, 6.56, -0.7);
+    // ridge only; gutters, trim, shutters, porch, garage wing and roof vents removed to keep the focus on the roof
     box(house, 8.9, 0.2, 0.36, 0x2b2f3a, 0, 5.4, 0);
-    for(const sz of [1, -1]){ box(house, 8.9, 0.25, 0.08, 0xf4f1ea, 0, 3.22, sz*3.25); box(house, 8.9, 0.15, 0.18, 0xcfd3da, 0, 3.0, sz*3.33); }
-    for(const x of [-4.1, 4.1]) box(house, 0.1, 3.0, 0.1, 0xcfd3da, x, 1.5, 3.33);
-    // trim, shutters, corner boards
-    for(const x of [-2.4, 2.4]){ box(house, 1.3, 1.5, 0.05, 0xf4f1ea, x, 1.7, 3.0); box(house, 0.34, 1.3, 0.07, 0x3d5a45, x - 0.88, 1.7, 3.05); box(house, 0.34, 1.3, 0.07, 0x3d5a45, x + 0.88, 1.7, 3.05); }
-    box(house, 1.3, 2.25, 0.05, 0xf4f1ea, 0, 1.12, 3.0);
-    for(const x of [-4, 4]) for(const z of [-3, 3]) box(house, 0.16, 3.2, 0.16, 0xf4f1ea, x, 1.6, z);
-    box(house, 0.08, 1.1, 1.1, 0x2d3b57, 4.03, 1.7, 0);
-    // front porch with posts
-    box(house, 2.7, 0.14, 1.6, 0xcfc8bb, 0, 0.07, 3.8);
-    for(const x of [-1.15, 1.15]) box(house, 0.14, 2.35, 0.14, 0xf4f1ea, x, 1.3, 4.5);
-    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.12, 2.0), roofMat); porchRoof.position.set(0, 2.72, 3.75); porchRoof.rotation.x = 0.2; porchRoof.castShadow = porchRoof.receiveShadow = true; house.add(porchRoof);
-    // side wing (garage) with its own gable roof
-    const wing = new THREE.Group(); house.add(wing);
-    add(wing, new THREE.BoxGeometry(4, 2.4, 5), M(0xe6e1d3, {map:sidingTex}), -6, 1.2, 0);
-    box(wing, 2.5, 1.7, 0.08, 0xb8bec7, -6, 0.9, 2.52);
-    for(let i = 0; i < 4; i++) box(wing, 2.5, 0.04, 0.1, 0x8f959f, -6, 0.35 + i*0.4, 2.54);
-    const wg = new THREE.BufferGeometry(); const wv = z => [-8,2.4,z, -4,2.4,z, -6,3.5,z];
-    wg.setAttribute('position', new THREE.Float32BufferAttribute([...wv(2.501), ...wv(-2.501)], 3)); wg.computeVertexNormals();
-    wing.add(new THREE.Mesh(wg, new THREE.MeshStandardMaterial({color:0xe6e1d3, flatShading:true, roughness:.95, side:THREE.DoubleSide})));
-    const wa = Math.atan(1.1/2.0);
-    for(const sx of [-1, 1]){ const pl = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.16, 5.7), roofMat); pl.position.set(-6 + sx*1.0, 2.95, 0); pl.rotation.z = -sx*wa; pl.castShadow = pl.receiveShadow = true; wing.add(pl); }
-    box(wing, 0.3, 0.2, 5.8, 0x2b2f3a, -6, 3.55, 0);
     const crackMat = new THREE.MeshBasicMaterial({map:crackTex, transparent:true, opacity:0, depthWrite:false});
     const cracks = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 3.8), crackMat); cracks.rotation.x = -Math.PI/2; cracks.position.y = 0.1; front.add(cracks);
-    const metal = M(0x9aa0a8, {roughness:.5, metalness:.5}), rubber = M(0x26262b), pipeM = M(0x3a3a40);
-    for(const [x,z] of [[-3.3,0.9],[3.4,-0.9]]){ const j = new THREE.Group(); j.position.set(x, 0.09, z);
-      const fl = add(j, new THREE.CylinderGeometry(0.15, 0.4, 0.1, 16), metal, 0, 0, 0);
-      add(j, new THREE.CylinderGeometry(0.17, 0.17, 0.1, 16), rubber, 0, 0.1, 0);
-      add(j, new THREE.CylinderGeometry(0.1, 0.1, 0.62, 16), pipeM, 0, 0.4, 0);
-      add(j, new THREE.CylinderGeometry(0.13, 0.13, 0.05, 16), pipeM, 0, 0.72, 0);
-      front.add(j); }
-    const bandTex = cvs(512, 200, (g, w, h) => {
+        const bandTex = cvs(512, 200, (g, w, h) => {
       g.clearRect(0, 0, w, h); const rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
       rr(4, 4, w - 8, h - 8, 90); g.fillStyle = '#ecc79e'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#c99a6a'; g.stroke();
       g.fillStyle = 'rgba(150,100,60,.38)'; for(let x = 40; x < 190; x += 24) for(let y = 36; y < h - 20; y += 24) { g.beginPath(); g.arc(x + (y % 48 ? 0 : 12), y, 4.2, 0, 7); g.fill(); g.beginPath(); g.arc(w - x - (y % 48 ? 0 : 12), y, 4.2, 0, 7); g.fill(); }
@@ -786,7 +725,7 @@ function update3D(T, P, dt){
   // camera: slow sway wide, push in on each repair or replacement
   const sway = reduceMotion ? 0 : Math.sin(T.tt*0.25)*0.22, close = P.close;
   const asp = T.camObj.aspect, fz = Math.max(1, 1.2/asp), R = (close ? 10.2 : 17.2)*fz, hgt = (close ? 5.4 : 6.4)*(0.6 + 0.4*fz), az = 0.34 + sway - (close ? 0.12 : 0);
-  const want = new THREE.Vector3(Math.sin(az)*R, hgt, Math.cos(az)*R), look = close ? new THREE.Vector3(P.workerX*0.5, 3.9, 1.2) : new THREE.Vector3(-1.5, 2.4, 0);
+  const want = new THREE.Vector3(Math.sin(az)*R, hgt, Math.cos(az)*R), look = close ? new THREE.Vector3(P.workerX*0.5, 3.9, 1.2) : new THREE.Vector3(-0.6, 2.4, 0);
   T.cpos.lerp(want, k(2.2)); T.look.lerp(look, k(2.6));
   T.camObj.position.copy(T.cpos); T.camObj.lookAt(T.look);
   T.rn.render(T.scene, T.camObj);
@@ -807,7 +746,7 @@ function drawScene(){
     head.style.opacity = 1; sub.style.opacity = 1;
     const d0 = Math.round(A.r.totPatch - A.r.totNow);
     head.innerHTML = hl(Math.abs(d0) < 1 ? 'About the same cost either way.' : (d0 > 0 ? 'Replacing now costs ' + money(d0) + ' less.' : 'Patching first costs ' + money(-d0) + ' less.'));
-    sub.textContent = act === 2 ? 'Below: how long each roof lasts, and when each one wears out.' : 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
+    sub.textContent = act === 2 ? 'Under See the numbers: how long each roof lasts, and when each one wears out.' : 'Repair path ' + money(A.r.totPatch) + '. Replace now ' + money(A.r.totNow) + '. The repair path ends with a newer roof, but no credit is given for it.';
   }
   init3D();
   const info = actInfo(), cur = on ? A.cur : E, L = state.roofLife, cap = Math.max(A.r.totNow, A.r.totPatch, 1);
@@ -860,8 +799,12 @@ function drawScene(){
     $('hudSpent' + p).innerHTML = '<span>Spent</span><b>' + money(spent) + '</b>';
   }
   const rp = evsAll[0].find(e => e.kind === 'roof'), rn = evsAll[1].find(e => e.kind === 'roof');
-  if(rp) $('ptag0').innerHTML = (rp.t > 0 ? 'Roof if you wait ' + rp.t + ' yrs' : 'Roof today') + '<b>' + money(rp.amt) + '</b>';
-  if(rn) $('ptag1').innerHTML = 'Roof today<b>' + money(rn.amt) + '</b>';
+  const tag = (p, ev, title) => { if(!ev) return; const el = $('ptag' + p), open = !!A.tagOpen[p];
+    const pd = ev.t > 0 ? money(state.replaceCost) + ' today, rising ' + state.growth + '% a year for ' + ev.t + ' years.' : 'Today\'s price from Your roof.';
+    const h = title + '<b>' + money(ev.amt) + '</b>' + (open ? '<span class="pd">' + pd + '</span><span class="chg" data-chg="1">Change price</span>' : '');
+    if(el.dataset.v !== h){ el.dataset.v = h; el.innerHTML = h; el.setAttribute('aria-expanded', String(open)); el.setAttribute('aria-label', plain(title) + ' ' + money(ev.amt) + '. ' + (open ? pd : 'Tap for details.')); } };
+  tag(0, rp, rp && rp.t > 0 ? 'Roof if you wait ' + rp.t + ' yrs' : 'Roof today');
+  tag(1, rn, 'Roof today');
   const incG = !on || cur > 1e-9 || A.shownT >= 0, dd = Math.round(cum(info[0].list, cur*12, incG, state) - cum(info[1].list, cur*12, incG, state)), gp = $('aGap');
   gp.style.display = on ? 'block' : 'none'; gp.textContent = Math.abs(dd) < 1 ? 'So far: both paths have spent the same.' : 'So far: the repair path has spent ' + money(Math.abs(dd)) + (dd > 0 ? ' more.' : ' less.'); gp.style.color = dd > 0 ? info[0].color : A.cols.nowT;
   if(T3.ok){ $('duo').dataset.gl = 1; if(!T3.run){ T3.run = true; T3.last = performance.now(); requestAnimationFrame(loop3); } }
@@ -918,7 +861,7 @@ function animTick(ts){
   if(A.act <= 1){
     const a = info[A.act];
     if(A.hold > 0){ A.hold -= dt; if(A.hold < 0) A.hold = 0; }
-    else if(A.gap > 0){ A.gap -= dt; if(A.gap <= 0) startAct(A.act === 0 ? 2 : A.act + 1); }
+    else if(A.gap > 0){ A.gap -= dt; if(A.gap <= 0) startAct(3); }
     else {
       // slow-exponential time lapse: ease out of each stop, cruise fast through the middle, ease into the next stop
       const evsP = [sceneEvents(0), sceneEvents(1)], evs = [...evsP[0], ...evsP[1]];
@@ -991,7 +934,11 @@ document.getElementById('aPlay').addEventListener('click', ()=>{
   A.playing = true; A.last = performance.now(); A.raf = requestAnimationFrame(animTick); drawAnim();
 });
 document.getElementById('aRestart').addEventListener('click', ()=> animPlayFrom(0));
-document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); } else animPlayFrom(n); }));
+[0,1].forEach(p => document.getElementById('ptag' + p).addEventListener('click', e => {
+  if(e.target.closest('[data-chg]')){ const p1 = document.getElementById('phase1'); p1.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); document.getElementById('replaceCost').focus({preventScroll:true}); return; }
+  A.tagOpen[p] = !A.tagOpen[p]; drawScene();
+}));
+document.querySelectorAll('.pills button').forEach(b => b.addEventListener('click', ()=>{ const n = Number(b.dataset.act); if(n === 3){ animStop(); startAct(3); drawAnim(); return; } if(n === 2){ const nb = document.getElementById('numbers'); nb.open = true; nb.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); } animPlayFrom(n); }));
 document.getElementById('replay').addEventListener('click', () => { const st = document.querySelector('.stage'); if(st) st.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); animPlayFrom(0); });
 document.getElementById('aScrub').addEventListener('input', e => {
   animStop(); const x = Math.min(E, Math.max(0, Number(e.target.value)));
@@ -1031,7 +978,14 @@ function syncInputs(){
     }
   }
 }
-function update(){ syncInputs(); render(); }
+function sumUp(){
+  const s = state, $ = id => document.getElementById(id);
+  $('s_life').textContent = s.roofLife + ' years';
+  $('s_rep').textContent = s.maxRepairs + ' × ' + money(s.repair1) + '+, ' + s.failChance + '% fail';
+  $('s_pay').textContent = 'Roof ' + (s.finRoof ? 'financed ' + s.apr + '%' : 'cash') + ', repairs ' + (s.finRepair ? 'financed' : 'cash');
+}
+function update(){ syncInputs(); sumUp(); render(); }
+if(matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.grp').forEach(d => d.open = false);
 
 document.querySelectorAll('input[type=range]:not(#aScrub)').forEach(el=>{
   el.addEventListener('input', ()=>{ state[el.id] = Number(el.value); update(); });
