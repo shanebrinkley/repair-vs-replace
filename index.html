@@ -404,6 +404,18 @@ html.present .hlsub{font-size:16px}
 html.present .takeaway{max-width:520px}
 @media (min-width:600px){html.present .qrbox{width:168px;height:168px}}
 @media print{.takeaway{border:0;padding:0;background:#fff}.takeaway p{color:#333}}
+/* v10: labeled event dots on the year track (gray = repair path above, yellow-orange = replace now below) */
+.track{margin:15px 0}
+.track .evdot.p0{border-color:var(--patch)}.track .evdot.p1{border-color:var(--replace);background:var(--replace)}
+.track .evl{position:absolute;font-style:normal;font-size:11px;line-height:1;font-weight:600;white-space:nowrap;transform:translateX(-50%);pointer-events:none}
+.track .evl.p0{bottom:12px;color:var(--patch)}.track .evl.p1{top:12px;color:var(--replace-text)}.track .evl.x{top:12px;color:#c2410c}
+.track .evl.l{transform:none}.track .evl.r{transform:translateX(-100%)}
+/* v10: one Start over control, top right; hidden in customer view */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.so{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.so:hover{border-color:var(--muted)}
+html.present .so{display:none!important}
+@media print{.so{display:none}}
 /* v8: phones: the play button gets its own full-width row; its note sits under it */
 @media (max-width:640px){.quick{flex-direction:column;align-items:stretch}.quick .qn{flex:none}}
 </style>
@@ -411,7 +423,7 @@ html.present .takeaway{max-width:520px}
 <body>
 <button type="button" class="exitp" id="exitPresent">✕ Exit customer view</button>
 <div class="wrap">
-  <h1>Patch or Replace Calculator</h1>
+  <div class="top"><h1>Patch or Replace Calculator</h1><button type="button" class="so" id="startOver" title="Clear everything and go back to the example numbers, ready for the next homeowner">↺ Start over</button></div>
   <div class="proto">Prototype. All numbers are example values, not real pricing.</div>
   <nav class="steps" aria-label="Steps">
     <button type="button" data-go="1"><span class="ph">1</span><span class="sl">Your roof</span></button>
@@ -461,7 +473,6 @@ html.present .takeaway{max-width:520px}
           <div class="row"><label for="down">Cash down on financed purchases <output id="o_down"></output></label><input type="range" id="down" min="0" max="50" step="5"></div>
         </details>
       </div>
-      <div class="btnrow"><button type="button" class="reset" id="reset">Reset to examples</button></div>
     </section>
 
     <section class="card anim win" id="animCard" data-win="3" aria-labelledby="h3w" hidden>
@@ -836,8 +847,18 @@ function buildTrack(){
   const tk = document.getElementById('aTrack'); if(!tk) return;
   tk.querySelectorAll('.evdot').forEach(n => n.remove());
   if(A.act !== 0 || !A.r) return;
-  [...sceneEvents(0), ...sceneEvents(1)].forEach(e => { const d = document.createElement('i'); d.className = 'evdot'; d.style.left = (e.t/E*100) + '%'; tk.appendChild(d); });
-  if(A.cross){ const d = document.createElement('i'); d.className = 'evdot x'; d.style.left = (A.cross.t/E*100) + '%'; d.title = 'Repair path now costs more'; tk.appendChild(d); }
+  tk.querySelectorAll('.evl').forEach(n => n.remove());
+  const LBL = {repair:'Patch', roof:'New roof', paid:'Paid off'}, labs = [];
+  const label = (txt, cls, t) => { const l = document.createElement('em'); l.className = 'evl ' + cls; const f = t/E;
+    l.style.left = (f*100) + '%'; if(f < 0.04) l.classList.add('l'); else if(f > 0.96) l.classList.add('r');
+    l.textContent = txt; tk.appendChild(l); labs.push(l); };
+  [0, 1].forEach(p => sceneEvents(p).forEach(e => { const d = document.createElement('i'); d.className = 'evdot p' + p; d.style.left = (e.t/E*100) + '%';
+    const w = LBL[e.kind] || ''; d.title = (p ? 'Replace now' : 'Repair path') + ': ' + w + ', year ' + yr1(e.t); tk.appendChild(d); if(w) label(w, 'p' + p, e.t); }));
+  if(A.cross){ const d = document.createElement('i'); d.className = 'evdot x'; d.style.left = (A.cross.t/E*100) + '%'; d.title = 'Repair path now costs more'; tk.appendChild(d); label('Repair costs more', 'x', A.cross.t); }
+  // drop labels that would overlap a neighbor in the same row (the dots and their tooltips stay)
+  requestAnimationFrame(() => { const rows = {}; labs.forEach(l => { const k = l.classList.contains('p0') ? 'a' : 'b'; (rows[k] = rows[k] || []).push(l); });
+    Object.values(rows).forEach(ls => { ls.sort((x, y) => (l => l.getBoundingClientRect().left)(x) - (l => l.getBoundingClientRect().left)(y)); let lastR = -1e9;
+      ls.forEach(l => { const b = l.getBoundingClientRect(); if(b.width && b.left < lastR + 6) l.style.visibility = 'hidden'; else { l.style.visibility = ''; lastR = b.right; } }); }); });
 }
 /* ---- 3D scene (three.js). Falls back to the SVG scene if WebGL is unavailable ---- */
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1382,7 +1403,14 @@ document.querySelectorAll('input[type=range]:not(#aScrub)').forEach(el=>{
 document.querySelectorAll('.seg button').forEach(b=>{
   b.addEventListener('click', ()=>{ state[b.dataset.k] = Number(b.dataset.v); update(); });
 });
-document.getElementById('reset').addEventListener('click', ()=>{ Object.assign(state, DEFAULTS); update(); });
+/* v10: Start over (replaces "Reset to examples"): example numbers back, link cleared, back to window 1, ready for the next homeowner */
+document.getElementById('startOver').addEventListener('click', ()=>{
+  Object.assign(state, DEFAULTS);
+  try{ const q = new URLSearchParams(location.search), t = q.get('trade'); history.replaceState(null, '', location.pathname + (t ? '?trade=' + encodeURIComponent(t) : '') + location.hash); }catch(e){}
+  document.documentElement.classList.remove('present');
+  const nb = document.getElementById('numbers'); if(nb) nb.open = false;
+  update(); goWin(1); window.scrollTo({top:0});
+});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>setTimeout(render, 50));
 new MutationObserver(()=>setTimeout(render, 50)).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 /* ---- apply trade config to the inputs ---- */
