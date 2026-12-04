@@ -378,6 +378,21 @@ html.present .hlsub{font-size:16px}
 .row.flash{animation:rowflash 1.6s ease-out}@keyframes rowflash{0%,40%{background:var(--warn-bg);box-shadow:0 0 0 6px var(--warn-bg)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 /* v4: summary heading repeats the verdict on screen; print keeps it */
 @media screen{.sumhead{display:none}}
+/* v8: the monthly difference is already in the verdict on screen; print keeps it here */
+@media screen{.sumline .pd8{display:none}}
+/* v8: scan-to-keep QR code: the homeowner points their phone camera at it and leaves with these numbers */
+.takeaway{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.takeaway[hidden]{display:none}
+.qrbox{flex:none;width:128px;height:128px;background:#fff;border-radius:6px;padding:6px;box-sizing:border-box}
+.qrbox svg{display:block;width:100%;height:100%}
+.takeaway b{display:block;font-size:16px;margin:0 0 2px}
+.takeaway p{margin:0;font-size:13.5px;color:var(--muted)}
+@media (max-width:520px){.qrbox{width:112px;height:112px}.takeaway b{font-size:15px}}
+html.present .takeaway{max-width:520px}
+@media (min-width:600px){html.present .qrbox{width:168px;height:168px}}
+@media print{.takeaway{border:0;padding:0;background:#fff}.takeaway p{color:#333}}
+/* v8: phones: the play button gets its own full-width row; its note sits under it */
+@media (max-width:640px){.quick{flex-direction:column;align-items:stretch}.quick .qn{flex:none}}
 </style>
 </head>
 <body>
@@ -485,6 +500,7 @@ html.present .hlsub{font-size:16px}
         </div>
         <p class="sumline" id="sumLine"></p>
         <ul class="sumassume" id="sumAssume"></ul>
+        <div class="takeaway" id="takeaway" hidden><div class="qrbox" id="qrBox" role="img" aria-label="QR code that opens this page with these numbers"></div><div><b>Scan to keep these numbers</b><p>Point a phone camera here. It opens this page with the same numbers, so you can look again later or show someone else.</p></div></div>
         <div class="sumbtns"><button type="button" class="nb primary" id="sumShare" hidden>Text or email this summary</button><button type="button" class="nb" id="sumPrint">Print or save as PDF</button><button type="button" class="nb" id="sumCopy">Copy a link to these numbers</button></div>
         <p class="sumfine">These are estimates from the numbers entered, not a quote.</p>
       </section>
@@ -512,6 +528,7 @@ html.present .hlsub{font-size:16px}
 <script src="vendor/three.min.js"></script>
 <script src="model.js"></script>
 <script src="trades/roofing.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
 let H = 20, E = 20, STORY = {now:[], patch:[]};
 /* ---- Trade config lives in trades/<name>.js (one file per trade). Pick one with ?trade=<name>. ---- */
@@ -1215,7 +1232,10 @@ function fillSummary(r){
   $('sumPatchM').textContent = perMo(r.totPatch); $('sumNowM').textContent = perMo(r.totNow);
   const nowRoof = r.now[0];
   const pay = s.finRoof ? 'A new roof today, financed at ' + s.apr + '% for ' + s.term + ' years' + (s.down > 0 ? ' with ' + s.down + '% down' : '') + ', is about ' + money(pmt(nowRoof.amount*(1 - s.down/100), s.apr, s.term)) + ' a month.' : 'A new roof today, paid in cash, is ' + money(nowRoof.amount) + '.';
-  $('sumLine').textContent = (Math.abs(d) >= 1 ? 'The difference works out to about ' + money(Math.abs(d)/mo) + ' a month. ' : '') + pay;
+  $('sumLine').innerHTML = '';
+  if(Math.abs(d) >= 1){ const sp = document.createElement('span'); sp.className = 'pd8'; sp.textContent = 'The difference works out to about ' + money(Math.abs(d)/mo) + ' a month. '; $('sumLine').append(sp); }
+  $('sumLine').append(pay);
+  drawQR();
   const tr = s.maxRepairs*s.yearsPer, rp = r.patch.find(p => p.kind === 'roof');
   const items = [
     'New roof today: ' + money(s.replaceCost) + '. Prices rise ' + s.growth + '% a year.',
@@ -1233,6 +1253,20 @@ function shareURL(){
   for(const k in DEFAULTS) if(Number(state[k]) !== DEFAULTS[k]) q.set(k, state[k]);
   const qs = q.toString();
   return location.origin + location.pathname + (qs ? '?' + qs : '') + '#3';
+}
+/* v8: QR code for the same link (vendor/qrcode.js, MIT). Dark modules on white so any phone camera reads it, in light or dark mode. */
+var _qrURL = "";
+function drawQR(){
+  const box = document.getElementById('qrBox'), wrap = document.getElementById('takeaway');
+  if(!box || typeof qrcode !== 'function' || !/^https?:/.test(location.protocol)){ if(wrap) wrap.hidden = true; return; }
+  const url = shareURL(); if(url === _qrURL) return; _qrURL = url;
+  try{
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(), m = 2, N = n + m*2; let d = '';
+    for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r, c)) d += 'M' + (c+m) + ' ' + (r+m) + 'h1v1h-1z';
+    box.innerHTML = '<svg viewBox="0 0 ' + N + ' ' + N + '" shape-rendering="crispEdges" aria-hidden="true"><rect width="' + N + '" height="' + N + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    wrap.hidden = false;
+  }catch(e){ wrap.hidden = true; }
 }
 (function readURL(){
   try{

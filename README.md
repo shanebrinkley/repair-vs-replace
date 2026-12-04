@@ -18,5 +18,6 @@ Hosted on Cloudflare Pages. Push to `main` and it deploys. Build command: none. 
 
 - Chart.js 4.4.1 (MIT)
 - three.js r128 (MIT)
+- qrcode-generator 1.4.4 by Kazuhiko Arase (MIT), for the "Scan to keep these numbers" code
 
 The page also loads the IBM Plex Sans font from Google Fonts and falls back to system fonts if it is unavailable.
