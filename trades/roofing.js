@@ -25,11 +25,27 @@
       term:{label:'Loan term', min:2, max:20, step:1},
       down:{label:'Cash down on financed purchases', min:0, max:50, step:5}
     },
-    // one-tap starting points; example prices only
-    presets:{label:'Quick start: pick the closest home size (example prices)', items:[
-      {name:'Smaller home', set:{replaceCost:14000}},
-      {name:'Typical home', set:{replaceCost:20000}},
-      {name:'Larger home', set:{replaceCost:30000}}
+    // one-tap starting points; example prices only. Each group sets its own inputs.
+    presets:[
+      {label:'Quick start: pick the closest home size (example prices)', items:[
+        {name:'Smaller home', set:{replaceCost:14000}},
+        {name:'Typical home', set:{replaceCost:20000}},
+        {name:'Larger home', set:{replaceCost:30000}}
+      ]},
+      {label:'How big is the repair? (example prices)', items:[
+        {name:'Small fix', set:{repair1:1500}},
+        {name:'A few spots', set:{repair1:3000}},
+        {name:'Large area', set:{repair1:5000}}
+      ]}
+    ],
+    // "If your numbers are a bit different": move one input at a time across a likely band
+    // (bands match the presets and the 4% to 6% price note). Example bands only.
+    ranges:{label:'If your numbers are a bit different', items:[
+      {key:'growth', lo:3, hi:7, step:0.25},
+      {key:'repair1', lo:1500, hi:5000, step:100},
+      {key:'failChance', lo:10, hi:50, step:5},
+      {key:'yearsPer', lo:2, hi:5, step:1},
+      {key:'replaceCost', lo:14000, hi:30000, step:500}
     ]}
   };
 })(typeof window !== 'undefined' ? window : globalThis);
