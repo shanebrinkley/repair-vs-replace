@@ -64,7 +64,21 @@
     const interest = roofPaidGap - priceUp; // extra loan interest on the pricier, later roof
     return {E:r.E, diff:r.diff, repairs, damage, deck, priceUp, interest, waitYears:rp.t};
   }
-  const RVR = {DEFAULTS, pmt, roofPrice, buildPaths, cum, compute, breakdown};
+  // How much the gap moves if ONE input is set anywhere from lo to hi, the rest kept as entered.
+  // Uses compute() as is; the model rules above do not change. Samples the range because the
+  // gap is not always monotonic. Returns the smallest and largest gap (repair path minus replace now).
+  function gapRange(s, key, lo, hi, step){
+    const n = Math.max(1, Math.round((hi - lo) / (step || (hi - lo) / 20)));
+    let min = Infinity, max = -Infinity, atLo = 0, atHi = 0;
+    for(let i = 0; i <= n; i++){
+      const v = i === n ? hi : lo + i*(hi - lo)/n;
+      const d = compute(Object.assign({}, s, {[key]:v})).diff;
+      if(i === 0) atLo = d; if(i === n) atHi = d;
+      min = Math.min(min, d); max = Math.max(max, d);
+    }
+    return {key, lo, hi, min, max, atLo, atHi, cur:compute(s).diff};
+  }
+  const RVR = {DEFAULTS, pmt, roofPrice, buildPaths, cum, compute, breakdown, gapRange};
   // built-in check: default inputs must give the published answer
   RVR.selfTest = function(){
     const d = Math.round(compute(DEFAULTS).diff), b = breakdown(DEFAULTS);
