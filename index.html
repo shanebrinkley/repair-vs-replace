@@ -313,6 +313,7 @@ html.phone .thermo{top:8px}
 /* v2: quick presets (config-driven, see TRADES) */
 .presets{margin:0 0 14px}
 .presets .pl{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.presets .pgroup+.pgroup{margin-top:12px}
 .presets .pb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px}
 .presets button{font:inherit;min-height:56px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 6px;cursor:pointer;line-height:1.2;text-align:center}
 .presets button b{display:block;font-size:15px;font-weight:600}
@@ -362,6 +363,18 @@ html.present .hlsub{font-size:16px}
   .chartbox{height:260px!important}
 }
 /* v3: where the difference comes from */
+.rng{margin:14px 0 6px;max-width:640px}
+.rng h4{margin:0 0 2px;font-size:15px;font-weight:600;color:var(--ink)}
+.rng .rn{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.rr{padding:7px 0;border-top:1px solid var(--line)}
+.rr .rt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13.5px;color:var(--muted)}
+.rr .rt b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.rax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:3px;font-variant-numeric:tabular-nums}
+.rbar{position:relative;height:14px;margin-top:5px}
+.rbar .rz{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.rbar .rs{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--patch);min-width:3px}
+.rbar .rc{position:absolute;top:0;width:3px;height:14px;margin-left:-1.5px;border-radius:1px;background:var(--ink)}
+@media print{.rbar .rs,.rbar .rc{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .why{border-collapse:collapse;margin:10px 0 4px;width:100%;max-width:640px;font-size:15px;font-variant-numeric:tabular-nums}
 .why caption{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:0 0 4px}
 .why th{text-align:left;font-weight:500;padding:6px 12px 6px 0;border-top:1px solid var(--line);color:var(--ink)}
@@ -500,6 +513,7 @@ html.present .takeaway{max-width:520px}
         </div>
         <p class="sumline" id="sumLine"></p>
         <ul class="sumassume" id="sumAssume"></ul>
+        <div class="rng" id="sumRange" hidden><h4 id="rngH"></h4><p class="rn">Each line changes one number across a likely range and keeps the rest as entered. <span id="rngCur"></span></p><div class="rrows" id="rngRows"></div></div>
         <div class="takeaway" id="takeaway" hidden><div class="qrbox" id="qrBox" role="img" aria-label="QR code that opens this page with these numbers"></div><div><b>Scan to keep these numbers</b><p>Point a phone camera here. It opens this page with the same numbers, so you can look again later or show someone else.</p></div></div>
         <div class="sumbtns"><button type="button" class="nb primary" id="sumShare" hidden>Text or email this summary</button><button type="button" class="nb" id="sumPrint">Print or save as PDF</button><button type="button" class="nb" id="sumCopy">Copy a link to these numbers</button></div>
         <p class="sumfine">These are estimates from the numbers entered, not a quote.</p>
@@ -1247,6 +1261,33 @@ function fillSummary(r){
   if(s.deck > 0) items.push('Decking rot estimate: ' + money(s.deck) + ' a year while patching, ' + money(s.deck*tr) + ' in all.');
   items.push('No credit is given for roof life left at the end.');
   $('sumAssume').innerHTML = items.map(t => '<li>' + t + '</li>').join('');
+  fillRanges();
+}
+/* v9: "If your numbers are a bit different" - how much the gap moves when one input changes (config: TRADE.ranges) */
+function fillRanges(){
+  const R = TRADE.ranges, box = document.getElementById('sumRange');
+  if(!R || !R.items || !R.items.length){ box.hidden = true; return; }
+  document.getElementById('rngH').textContent = R.label;
+  const gapTxt = d => Math.abs(d) < 1 ? 'about the same' : (d > 0 ? 'replacing now ' + money(d) + ' less' : 'patching first ' + money(-d) + ' less');
+  const rows = R.items.filter(it => TRADE.fields[it.key]).map(it => Object.assign(RVR.gapRange(state, it.key, it.lo, it.hi, it.step), {label:TRADE.fields[it.key].label}));
+  rows.sort((a, b) => (b.max - b.min) - (a.max - a.min)); // biggest swing first
+  const nice = v => Math.ceil(v / 5000) * 5000;
+  const lo = -nice(-Math.min(0, ...rows.map(r => r.min), rows[0] ? rows[0].cur : 0)), hi = Math.max(5000, nice(Math.max(...rows.map(r => r.max))));
+  const cd = rows[0] ? Math.round(rows[0].cur) : 0;
+  document.getElementById('rngCur').textContent = 'The short upright mark is your answer now (' + gapTxt(cd) + ').';
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
+  const f = (k, v) => FMT[k] ? FMT[k](v) : String(v);
+  const inBand = r => Number(state[r.key]) >= r.lo && Number(state[r.key]) <= r.hi;
+  document.getElementById('rngRows').innerHTML = rows.map(r => {
+    const a = Math.round(r.min), b = Math.round(r.max);
+    const txt = (a > 0) === (b > 0) && Math.abs(a) >= 1 && Math.abs(b) >= 1
+      ? (a > 0 ? 'Replacing now costs ' : 'Patching first costs ') + money(Math.min(Math.abs(a), Math.abs(b))) + ' to ' + money(Math.max(Math.abs(a), Math.abs(b))) + ' less'
+      : 'From ' + gapTxt(a) + ' to ' + gapTxt(b);
+    return '<div class="rr"><div class="rt"><span>' + r.label + ': ' + f(r.key, r.lo) + ' to ' + f(r.key, r.hi) + '</span><b>' + txt + '</b></div>' +
+      '<div class="rbar" aria-hidden="true"><i class="rz" style="left:' + x(0) + '"></i><i class="rs" style="left:' + x(r.min) + ';width:calc(' + x(r.max) + ' - ' + x(r.min) + ')"></i>' +
+      (inBand(r) ? '<i class="rc" style="left:' + x(r.cur) + '"></i>' : '') + '</div></div>';
+  }).join('') + '<div class="rax" aria-hidden="true"><span>' + (lo < 0 ? '−' + money(-lo) : '$0') + '</span><span>' + money(hi) + ' more on the repair path</span></div>';
+  box.hidden = false;
 }
 function shareURL(){
   const q = new URLSearchParams();
@@ -1357,18 +1398,23 @@ if(TRADE.words){ const W = TRADE.words;
 }
 (function buildPresets(){
   const box = document.getElementById('presets'), P = TRADE.presets;
-  if(!P || !P.items.length){ box.remove(); return; }
-  box.innerHTML = '<p class="pl" id="presetLbl"></p><div class="pb" role="group" aria-labelledby="presetLbl"></div>';
-  box.querySelector('.pl').textContent = P.label;
-  P.items.forEach(it => {
-    const b = document.createElement('button'); b.type = 'button';
-    const k = Object.keys(it.set)[0];
-    b.innerHTML = '<b></b><span></span>';
-    b.querySelector('b').textContent = it.name;
-    b.querySelector('span').textContent = FMT[k] ? FMT[k](it.set[k]) : String(it.set[k]);
-    b.addEventListener('click', () => { Object.assign(state, it.set); update(); });
-    b._set = it.set;
-    box.querySelector('.pb').appendChild(b);
+  const groups = Array.isArray(P) ? P : (P ? [P] : []);
+  if(!groups.some(g => g.items && g.items.length)){ box.remove(); return; }
+  groups.forEach((g, gi) => {
+    const wrap = document.createElement('div'); wrap.className = 'pgroup';
+    wrap.innerHTML = '<p class="pl" id="presetLbl' + gi + '"></p><div class="pb" role="group" aria-labelledby="presetLbl' + gi + '"></div>';
+    wrap.querySelector('.pl').textContent = g.label;
+    g.items.forEach(it => {
+      const b = document.createElement('button'); b.type = 'button';
+      const k = Object.keys(it.set)[0];
+      b.innerHTML = '<b></b><span></span>';
+      b.querySelector('b').textContent = it.name;
+      b.querySelector('span').textContent = FMT[k] ? FMT[k](it.set[k]) : String(it.set[k]);
+      b.addEventListener('click', () => { Object.assign(state, it.set); update(); });
+      b._set = it.set;
+      wrap.querySelector('.pb').appendChild(b);
+    });
+    box.appendChild(wrap);
   });
 })();
 function syncPresets(){
